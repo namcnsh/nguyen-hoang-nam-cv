@@ -2,33 +2,20 @@
 // @flow strict
 
 import { useI18n } from "@/app/components/i18n-provider";
+import Image from "next/image";
 
 function AboutSection() {
   const { dictionary } = useI18n();
   const { sections, aboutEyebrow, aboutHighlights } = dictionary.home;
 
   return (
-    <section id="about" className="relative my-12 lg:my-24">
-      <div className="mb-8 flex items-center gap-4">
-        <span className="rounded-full border border-violet-400/30 bg-violet-500/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.28em] text-violet-100">
-          {sections.about}
-        </span>
-        <span className="h-px flex-1 bg-gradient-to-r from-violet-500/40 to-transparent" />
-      </div>
-
-      <div className="rounded-[1.75rem] border border-white/10 bg-[linear-gradient(180deg,rgba(14,18,36,0.92)_0%,rgba(8,10,24,0.98)_100%)] p-6 shadow-[0_0_40px_rgba(0,0,0,0.25)] lg:p-8">
-        <p className="text-xs font-semibold uppercase tracking-[0.28em] text-violet-200">
-          {aboutEyebrow}
-        </p>
-        <div className="mt-6 grid gap-4 md:grid-cols-2">
-          {aboutHighlights.map((highlight) => (
-            <div key={highlight} className="rounded-2xl border border-white/10 bg-white/[0.04] p-4">
-              <p className="text-sm leading-7 text-slate-300 md:text-base">
-                {highlight}
-              </p>
-            </div>
-          ))}
-        </div>
+    <section data-section-id="about" className="denzel-about">
+      <div className="denzel-about-photo"><Image src={dictionary.personal.profile} alt={dictionary.personal.name} fill sizes="(max-width: 768px) 80vw, 34vw" /></div>
+      <div className="denzel-about-copy">
+        <p className="denzel-eyebrow">{aboutEyebrow}</p>
+        <h2>{sections.about}</h2>
+        <p className="denzel-about-description">{dictionary.personal.description}</p>
+        <ul>{aboutHighlights.map((highlight) => <li key={highlight}>{highlight}</li>)}</ul>
       </div>
     </section>
   );

@@ -8,7 +8,7 @@ function Education() {
   const { sections } = dictionary.home;
 
   return (
-    <section id="education" className="relative z-50 my-12 border-t border-white/10 pt-10 lg:my-24 lg:pt-14">
+    <section data-section-id="education" className="relative z-50 my-12 border-t border-white/10 pt-10 lg:my-24 lg:pt-14">
       <div className="mb-8 flex items-center gap-4">
         <span className="rounded-full border border-violet-400/30 bg-violet-500/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.28em] text-violet-100">
           {sections.education}
@@ -37,7 +37,7 @@ function Education() {
                       {education.institution}
                     </p>
                   </div>
-                  <p className="shrink-0 rounded-full border border-emerald-400/20 bg-emerald-400/10 px-3 py-1 text-xs font-semibold uppercase tracking-[0.22em] text-emerald-200">
+                  <p className="shrink-0 border-l-2 border-[#d4f21b] px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#d4f21b]">
                     {education.duration}
                   </p>
                 </div>

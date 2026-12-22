@@ -1,7 +1,8 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 import { useI18n } from "@/app/components/i18n-provider";
 
@@ -52,9 +53,29 @@ function AdsScreenshots() {
   const { dictionary } = useI18n();
   const { sections, adsScreenshotsIntro, adsScreenshotsLabels } = dictionary.home;
   const [activeScreenshot, setActiveScreenshot] = useState(null);
+  const returnFocusRef = useRef(null);
+  const closeButtonRef = useRef(null);
+
+  useEffect(() => {
+    if (!activeScreenshot) return undefined;
+    const restoreTarget = returnFocusRef.current;
+    const focusFrame = window.requestAnimationFrame(() => closeButtonRef.current?.focus());
+    const handleKeyDown = (event) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        setActiveScreenshot(null);
+      }
+    };
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      window.cancelAnimationFrame(focusFrame);
+      window.removeEventListener("keydown", handleKeyDown);
+      restoreTarget?.focus();
+    };
+  }, [activeScreenshot]);
 
   return (
-    <section id="ads-screenshots" className="relative z-50 my-12 border-t border-white/10 pt-10 lg:my-24 lg:pt-14">
+    <section data-section-id="ads-screenshots" className="relative z-50 my-12 border-t border-white/10 pt-10 lg:my-24 lg:pt-14">
       <div className="mb-8 flex items-center gap-4">
         <span className="rounded-full border border-violet-400/30 bg-violet-500/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.28em] text-violet-100">
           {sections.adsScreenshots}
@@ -86,7 +107,7 @@ function AdsScreenshots() {
 
                 <button
                   type="button"
-                  onClick={() => setActiveScreenshot(screenshot)}
+                  onClick={(event) => { returnFocusRef.current = event.currentTarget; setActiveScreenshot(screenshot); }}
                   className="relative block w-full overflow-hidden rounded-[1.35rem] border border-white/10 bg-[#05070f]/80 outline-none transition focus-visible:ring-2 focus-visible:ring-blue-400/60"
                   aria-label={labels.open}
                 >
@@ -105,11 +126,12 @@ function AdsScreenshots() {
         })}
       </div>
 
-      {activeScreenshot ? (
+      {activeScreenshot ? createPortal(
         <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/85 p-4 backdrop-blur-sm" role="dialog" aria-modal="true">
           <button type="button" className="absolute inset-0 cursor-default" aria-label={dictionary.common.close} onClick={() => setActiveScreenshot(null)} />
           <div className="relative max-h-[92vh] w-full max-w-[96rem] overflow-auto rounded-[1.5rem] border border-white/10 bg-[#05070f] p-3 shadow-[0_0_60px_rgba(0,0,0,0.55)]">
             <button
+              ref={closeButtonRef}
               type="button"
               onClick={() => setActiveScreenshot(null)}
               className="sticky top-0 z-10 ml-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-white text-lg font-semibold text-[#070913] outline-none transition focus-visible:ring-2 focus-visible:ring-blue-400/60"
@@ -128,7 +150,7 @@ function AdsScreenshots() {
             />
           </div>
         </div>
-      ) : null}
+      , document.body) : null}
     </section>
   );
 }

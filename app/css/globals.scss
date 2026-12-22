@@ -1,25 +1,20 @@
 @use "tailwindcss";
 
 :root {
-  --foreground-rgb: rgb(211, 216, 232);
+  --denzel-accent: #d4f21b;
+  --denzel-black: #000;
+  --denzel-white: #fff;
+  --denzel-copy: #767676;
+  --denzel-dark-copy: #343434;
+  --denzel-menu: #1b001d;
+  --denzel-heading: var(--font-karla), sans-serif;
+  --denzel-body: var(--font-lato), sans-serif;
+  color-scheme: light;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --foreground-rgb: 255, 255, 255;
-  }
-}
-
-body {
-  color: rgb(var(--foreground-rgb));
-  background-color: #05070f;
-  background-image:
-    radial-gradient(circle at 18% 12%, rgba(79, 70, 229, 0.32), transparent 34rem),
-    radial-gradient(circle at 82% 4%, rgba(124, 58, 237, 0.28), transparent 30rem),
-    radial-gradient(circle at 50% 100%, rgba(37, 99, 235, 0.18), transparent 36rem),
-    linear-gradient(135deg, #02040a 0%, #080b18 48%, #0d1024 100%);
-  background-attachment: fixed;
-}
+html, body { width: 100%; min-height: 100%; margin: 0; }
+body { overflow: hidden; color: var(--denzel-white); background: var(--denzel-black); font-family: var(--denzel-body); }
+* { box-sizing: border-box; }
 
 #sticky-card-1 {
   --index: 1;

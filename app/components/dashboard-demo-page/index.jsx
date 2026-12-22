@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { FaArrowLeft, FaChartLine } from "react-icons/fa";
 import { useI18n } from "../i18n-provider";
+import FullPageShell from "../full-page-shell";
 
 function formatMetricValue(metricKey, value, locale) {
   if (metricKey === "cpl") {
@@ -97,11 +98,9 @@ function DashboardDemoPageContent() {
   }, [budgetMix]);
 
   return (
-    <section className="relative -mx-6 overflow-hidden py-6 sm:-mx-12 lg:mx-0 lg:py-14">
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.20),transparent_32%),radial-gradient(circle_at_top_right,rgba(139,92,246,0.18),transparent_30%),linear-gradient(180deg,#050816_0%,#0b1020_52%,#060914_100%)]" />
-      <div className="absolute inset-x-0 top-0 -z-10 h-px bg-gradient-to-r from-transparent via-sky-300/30 to-transparent" />
-
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 sm:px-6 lg:gap-8 lg:px-8">
+    <FullPageShell className="fp-dashboard" sections={[
+      { id: "overview", label: dashboard.title, tone: "dark", content: <div className="dashboard-slide">
+        <div className="dashboard-slide-inner">
         <div className="flex flex-col gap-4 rounded-[1.5rem] border border-white/10 bg-white/[0.04] p-4 sm:rounded-[2rem] sm:p-5 shadow-[0_0_60px_rgba(0,0,0,0.24)] backdrop-blur xl:flex-row xl:items-center xl:justify-between xl:p-7">
           <div className="max-w-3xl">
             <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
@@ -144,7 +143,9 @@ function DashboardDemoPageContent() {
           ))}
         </div>
 
-        <div className="grid gap-6 xl:grid-cols-[1.45fr_0.95fr]">
+        </div>
+      </div> },
+      { id: "trend", label: dashboard.trendTitle, tone: "light", content: <div className="dashboard-slide"><div className="dashboard-slide-inner">
           <section className="rounded-[1.5rem] border border-white/10 bg-[linear-gradient(180deg,rgba(18,26,48,0.96)_0%,rgba(8,12,26,0.98)_100%)] p-4 shadow-[0_0_40px_rgba(0,0,0,0.20)] sm:rounded-[2rem] sm:p-5 lg:p-7">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
               <div>
@@ -250,7 +251,8 @@ function DashboardDemoPageContent() {
               </div>
             </div>
           </section>
-
+      </div></div> },
+      { id: "budget", label: dashboard.budgetTitle, tone: "dark", content: <div className="dashboard-slide"><div className="dashboard-slide-inner">
           <section className="rounded-[1.5rem] border border-white/10 bg-[linear-gradient(180deg,rgba(18,26,48,0.96)_0%,rgba(8,12,26,0.98)_100%)] p-4 shadow-[0_0_40px_rgba(0,0,0,0.20)] sm:rounded-[2rem] sm:p-5 lg:p-7">
             <p className="text-xs uppercase tracking-[0.28em] text-violet-200">{dashboard.budgetTitle}</p>
             <h2 className="mt-3 text-2xl font-semibold text-white">{dashboard.budgetSubtitle}</h2>
@@ -298,8 +300,8 @@ function DashboardDemoPageContent() {
               </div>
             </div>
           </section>
-        </div>
-
+      </div></div> },
+      { id: "comparison", label: dashboard.comparisonTitle, tone: "light", content: <div className="dashboard-slide"><div className="dashboard-slide-inner">
         <section className="rounded-[1.5rem] border border-white/10 bg-[linear-gradient(180deg,rgba(18,26,48,0.96)_0%,rgba(8,12,26,0.98)_100%)] p-4 shadow-[0_0_40px_rgba(0,0,0,0.20)] sm:rounded-[2rem] sm:p-5 lg:p-7">
           <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
             <div>
@@ -361,7 +363,8 @@ function DashboardDemoPageContent() {
             </p>
           </div>
         </section>
-
+      </div></div> },
+      { id: "actions", label: dashboard.actionsTitle, tone: "dark", content: <div className="dashboard-slide"><div className="dashboard-slide-inner">
         <section className="grid gap-5 lg:grid-cols-2">
           <div className="flex h-full flex-col rounded-[1.5rem] border border-white/10 bg-[linear-gradient(180deg,rgba(18,26,48,0.96)_0%,rgba(8,12,26,0.98)_100%)] p-4 shadow-[0_0_40px_rgba(0,0,0,0.20)] sm:rounded-[2rem] sm:p-5 lg:p-7">
             <p className="text-xs uppercase tracking-[0.28em] text-violet-200">{dashboard.commentaryTitle}</p>
@@ -395,8 +398,8 @@ function DashboardDemoPageContent() {
             </div>
           </div>
         </section>
-      </div>
-    </section>
+      </div></div> },
+    ]} />
   );
 }
 

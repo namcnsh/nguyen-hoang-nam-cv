@@ -10,7 +10,7 @@ const Projects = () => {
   const { viewDemo } = dictionary.common;
 
   return (
-    <section id="projects" className="relative z-50 my-12 lg:my-24">
+    <section data-section-id="projects" className="relative z-50 my-12 lg:my-24">
       <div className="mb-8 flex items-center gap-4">
         <span className="rounded-full border border-violet-400/30 bg-violet-500/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.28em] text-violet-100">
           {sections.projects}
@@ -19,7 +19,9 @@ const Projects = () => {
       </div>
 
       <div className="grid gap-6">
-        {dictionary.projects.slice(0, 4).map((project) => (
+        {dictionary.projects.slice(0, 4).map((project) => {
+          const demoHref = project.id === 2 ? "/dashboard-demo" : project.demo;
+          return (
           <article
             id={`project-${project.id}`}
             key={project.id}
@@ -54,22 +56,23 @@ const Projects = () => {
                 ))}
               </div>
 
-                {project.demo ? (
+                {demoHref ? (
                   <div className="mt-6 border-t border-white/10 pt-5">
                     <Link
-                      href={project.demo}
-                      target={project.demo.startsWith("/") ? undefined : "_blank"}
-                      rel={project.demo.startsWith("/") ? undefined : "noopener noreferrer"}
+                      href={demoHref}
+                      target={demoHref.startsWith("/") ? undefined : "_blank"}
+                      rel={demoHref.startsWith("/") ? undefined : "noopener noreferrer"}
                       className="inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-4 py-2 text-sm font-semibold text-[#070913] outline-none transition focus-visible:ring-2 focus-visible:ring-teal-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#080a18]"
                     >
                     <span>{project.ctaLabel ?? viewDemo}</span>
-                    {project.demo.startsWith("/") ? <FaArrowRight size={12} aria-hidden="true" /> : <FaExternalLinkAlt size={12} aria-hidden="true" />}
+                    {demoHref.startsWith("/") ? <FaArrowRight size={12} aria-hidden="true" /> : <FaExternalLinkAlt size={12} aria-hidden="true" />}
                   </Link>
                 </div>
               ) : null}
             </div>
           </article>
-        ))}
+          );
+        })}
       </div>
     </section>
   );

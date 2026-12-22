@@ -1,8 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { FaArrowLeft, FaArrowRight } from "react-icons/fa";
+import { FaArrowLeft } from "react-icons/fa";
 import { useI18n } from "../i18n-provider";
+import FullPageShell from "../full-page-shell";
 import { googleAdsCaseStudyData } from "@/utils/data/google-ads-case-study";
 import styles from "./google-ads-case-study.module.scss";
 
@@ -64,130 +65,90 @@ function GoogleAdsCaseStudyPage() {
     { key: "impressions", value: totals.impressions, detail: copy.kpiLabels.campaignTotal },
   ];
 
-  return (
-    <article className={styles.page}>
+  return <FullPageShell className="fp-google-ads" sections={[
+    { id: "overview", label: copy.title, tone: "dark", content: <article className={`${styles.page} google-slide`}>
       <div className={styles.backRow}>
-        <Link href="/" className={styles.backLink}>
-          <FaArrowLeft aria-hidden="true" size={12} />
-          <span>{copy.back}</span>
-        </Link>
+        <Link href="/" className={styles.backLink}><FaArrowLeft aria-hidden="true" size={12} /><span>{copy.back}</span></Link>
       </div>
-
       <header className={styles.hero}>
         <div className={styles.heroCopy}>
           <p className={styles.eyebrow}>{copy.eyebrow}</p>
           <h1 className={styles.heroTitle}>{copy.title}</h1>
           <p className={styles.heroIntro}>{copy.intro}</p>
-          <div className={styles.chips}>
-            <span>{copy.period}</span>
-            <span>{locale === "en" ? "VND 300,000–20,000,000" : "300.000–20.000.000 ₫"}</span>
-          </div>
+          <div className={styles.chips}><span>{copy.period}</span><span>{locale === "en" ? "VND 300,000–20,000,000" : "300.000–20.000.000 ₫"}</span></div>
         </div>
-
         <figure className={styles.heroChart}>
           <figcaption className={styles.chartCaption}>{copy.heroChartTitle}</figcaption>
-          <div className={styles.heroBars}>
-            {quarters.map((quarter) => {
-              const percent = (quarter.spendVnd / maxSpend) * 100;
-              return (
-                <div className={styles.heroBarRow} key={quarter.label}>
-                  <span className={styles.heroQuarter}>{formatQuarterLabel(quarter.label)}</span>
-                  <span className={styles.heroTrack} aria-hidden="true">
-                    <span className={styles.heroFill} style={{ width: `${Math.max(percent, 1)}%` }} />
-                  </span>
-                  <span className={styles.heroAmount}>{formatQuarterSpend(quarter.spendVnd, locale)}</span>
-                </div>
-              );
-            })}
-          </div>
+          <div className={styles.heroBars}>{quarters.map((quarter) => {
+            const percent = (quarter.spendVnd / maxSpend) * 100;
+            return <div className={styles.heroBarRow} key={quarter.label}>
+              <span className={styles.heroQuarter}>{formatQuarterLabel(quarter.label)}</span>
+              <span className={styles.heroTrack} aria-hidden="true"><span className={styles.heroFill} style={{ width: `${Math.max(percent, 1)}%` }} /></span>
+              <span className={styles.heroAmount}>{formatQuarterSpend(quarter.spendVnd, locale)}</span>
+            </div>;
+          })}</div>
           <p className={styles.heroChartNote}>{copy.heroChartNote}</p>
         </figure>
       </header>
-
+    </article> },
+    { id: "kpis", label: copy.sections.kpis, tone: "light", content: <article className={`${styles.page} google-slide`}>
       <section className={styles.kpiSection} aria-labelledby="google-ads-kpis-title">
-        <h2 id="google-ads-kpis-title" className={styles.srOnly}>{copy.sections.kpis}</h2>
-        {kpis.map((kpi) => (
-          <article className={styles.kpiCard} key={kpi.key}>
-            <p className={styles.kpiLabel}>{copy.kpiLabels[kpi.key]}</p>
-            <p className={styles.kpiValue}>{formatKpi(kpi.value, kpi.key, locale)}</p>
-            <p className={styles.kpiDetail}>{kpi.detail}</p>
-          </article>
-        ))}
+        <h1 id="google-ads-kpis-title" className={styles.sectionTitle}>{copy.sections.kpis}</h1>
+        {kpis.map((kpi) => <article className={styles.kpiCard} key={kpi.key}>
+          <p className={styles.kpiLabel}>{copy.kpiLabels[kpi.key]}</p>
+          <p className={styles.kpiValue}>{formatKpi(kpi.value, kpi.key, locale)}</p>
+          <p className={styles.kpiDetail}>{kpi.detail}</p>
+        </article>)}
       </section>
-
+    </article> },
+    { id: "execution", label: copy.sections.execution, tone: "dark", content: <article className={`${styles.page} google-slide`}>
       <div className={styles.contextGrid}>
         <section className={styles.panel} aria-labelledby="google-ads-context-title">
-          <h2 id="google-ads-context-title" className={styles.sectionTitle}>{copy.sections.context}</h2>
+          <h1 id="google-ads-context-title" className={styles.sectionTitle}>{copy.sections.context}</h1>
           <p className={styles.bodyCopy}>{copy.context}</p>
           <p className={styles.roleLine}><span>{copy.roleLabel}</span><strong>{copy.role}</strong></p>
         </section>
         <section className={styles.panel} aria-labelledby="google-ads-execution-title">
           <h2 id="google-ads-execution-title" className={styles.sectionTitle}>{copy.sections.execution}</h2>
-          <ol className={styles.executionList}>
-            {copy.execution.map((item, index) => (
-              <li key={item}>
-                <span className={styles.executionIndex}>{String(index + 1).padStart(2, "0")}</span>
-                <span>{item}</span>
-              </li>
-            ))}
-          </ol>
+          <ol className={styles.executionList}>{copy.execution.map((item, index) => <li key={item}>
+            <span className={styles.executionIndex}>{String(index + 1).padStart(2, "0")}</span><span>{item}</span>
+          </li>)}</ol>
         </section>
       </div>
-
+    </article> },
+    { id: "timeline", label: copy.sections.timeline, tone: "light", content: <article className={`${styles.page} google-slide`}>
       <section className={styles.panel} aria-labelledby="google-ads-quarter-title">
-        <div className={styles.sectionHeading}>
-          <div>
-            <h2 id="google-ads-quarter-title" className={styles.sectionTitle}>{copy.sections.timeline}</h2>
-            <p className={styles.bodyCopy}>{copy.timelineIntro}</p>
-          </div>
-          <p className={styles.partialNote}>{copy.partialQuarterNote}</p>
-        </div>
+        <div className={styles.sectionHeading}><div>
+          <h1 id="google-ads-quarter-title" className={styles.sectionTitle}>{copy.sections.timeline}</h1>
+          <p className={styles.bodyCopy}>{copy.timelineIntro}</p>
+        </div><p className={styles.partialNote}>{copy.partialQuarterNote}</p></div>
         <div className={styles.quarterList} role="table" aria-label={copy.sections.timeline}>
           <div className={`${styles.quarterRow} ${styles.quarterHeader}`} role="row">
-            <span role="columnheader">{copy.quarterLabels.quarter}</span>
-            <span role="columnheader">{copy.quarterLabels.spend}</span>
-            <span role="columnheader">{copy.quarterLabels.conversions}</span>
-            <span role="columnheader">{copy.quarterLabels.spendBar}</span>
+            <span role="columnheader">{copy.quarterLabels.quarter}</span><span role="columnheader">{copy.quarterLabels.spend}</span><span role="columnheader">{copy.quarterLabels.conversions}</span><span role="columnheader">{copy.quarterLabels.spendBar}</span>
           </div>
           {quarters.map((quarter) => {
             const percent = (quarter.spendVnd / maxSpend) * 100;
-            return (
-              <div className={styles.quarterRow} role="row" key={quarter.label}>
-                <span className={styles.quarterName} role="cell">{quarter.label}</span>
-                <span className={styles.quarterCell} role="cell">
-                  <span className={styles.mobileLabel}>{copy.quarterLabels.spend}</span>{formatSpend(quarter.spendVnd, locale)}
-                </span>
-                <span className={styles.quarterCell} role="cell">
-                  <span className={styles.mobileLabel}>{copy.quarterLabels.conversions}</span>{formatter.format(quarter.conversions)}
-                </span>
-                <span className={styles.quarterBarCell} role="cell" aria-label={`${copy.quarterLabels.spendBar}: ${formatSpend(quarter.spendVnd, locale)}`}>
-                  <span className={styles.quarterTrack} aria-hidden="true">
-                    <span className={styles.quarterFill} style={{ width: `${Math.max(percent, 1)}%` }} />
-                  </span>
-                </span>
-              </div>
-            );
+            return <div className={styles.quarterRow} role="row" key={quarter.label}>
+              <span className={styles.quarterName} role="cell">{quarter.label}</span>
+              <span className={styles.quarterCell} role="cell"><span className={styles.mobileLabel}>{copy.quarterLabels.spend}</span>{formatSpend(quarter.spendVnd, locale)}</span>
+              <span className={styles.quarterCell} role="cell"><span className={styles.mobileLabel}>{copy.quarterLabels.conversions}</span>{formatter.format(quarter.conversions)}</span>
+              <span className={styles.quarterBarCell} role="cell" aria-label={`${copy.quarterLabels.spendBar}: ${formatSpend(quarter.spendVnd, locale)}`}><span className={styles.quarterTrack} aria-hidden="true"><span className={styles.quarterFill} style={{ width: `${Math.max(percent, 1)}%` }} /></span></span>
+            </div>;
           })}
         </div>
       </section>
-
+    </article> },
+    { id: "sources", label: copy.sections.sources, tone: "dark", content: <article className={`${styles.page} google-slide`}>
       <section className={styles.panel} aria-labelledby="google-ads-sources-title">
-        <h2 id="google-ads-sources-title" className={styles.sectionTitle}>{copy.sections.sources}</h2>
-        <ul className={styles.sourceList}>
-          {copy.sources.map((source) => <li key={source}>{source}</li>)}
-        </ul>
+        <h1 id="google-ads-sources-title" className={styles.sectionTitle}>{copy.sections.sources}</h1>
+        <ul className={styles.sourceList}>{copy.sources.map((source) => <li key={source}>{source}</li>)}</ul>
       </section>
-
       <section className={styles.takeaway} aria-labelledby="google-ads-takeaway-title">
         <h2 id="google-ads-takeaway-title" className={styles.sectionTitle}>{copy.sections.takeaway}</h2>
         <p className={styles.takeawayCopy}>{copy.takeaway}</p>
-        <Link className={styles.contactButton} href="/#contact">
-          <span>{copy.contactCta}</span>
-          <FaArrowRight aria-hidden="true" size={12} />
-        </Link>
       </section>
-    </article>
-  );
+    </article> },
+  ]} />;
 }
 
 export default GoogleAdsCaseStudyPage;

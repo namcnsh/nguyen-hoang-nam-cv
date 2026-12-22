@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { FaArrowLeft, FaChartLine, FaCheckCircle, FaSearch } from "react-icons/fa";
 import { useI18n } from "../i18n-provider";
+import FullPageShell from "../full-page-shell";
 
 function buildPath(values, maxValue) {
   return values
@@ -37,11 +38,8 @@ function SeoGrowthPageContent() {
   }, [activeMetric, seoGrowth.trendRows]);
 
   return (
-    <section className="relative -mx-6 overflow-hidden py-6 sm:-mx-12 lg:mx-0 lg:py-14">
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,rgba(34,197,94,0.18),transparent_32%),radial-gradient(circle_at_top_right,rgba(56,189,248,0.16),transparent_30%),linear-gradient(180deg,#050816_0%,#07111f_52%,#060914_100%)]" />
-      <div className="absolute inset-x-0 top-0 -z-10 h-px bg-gradient-to-r from-transparent via-emerald-300/30 to-transparent" />
-
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 sm:px-6 lg:px-8">
+    <FullPageShell className="fp-seo-growth" sections={[
+      { id: "overview", label: seoGrowth.title, tone: "dark", content: <div className="dashboard-slide"><div className="dashboard-slide-inner">
         <div className="rounded-[1.5rem] border border-white/10 bg-white/[0.04] p-5 shadow-[0_0_60px_rgba(0,0,0,0.24)] backdrop-blur sm:rounded-[2rem] lg:p-8">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
             <div className="max-w-3xl">
@@ -82,8 +80,8 @@ function SeoGrowthPageContent() {
             </article>
           ))}
         </section>
-
-        <div className="grid gap-6 xl:grid-cols-[1.35fr_1fr]">
+      </div></div> },
+      { id: "trend", label: seoGrowth.sections.trend, tone: "light", content: <div className="dashboard-slide"><div className="dashboard-slide-inner">
           <section className="rounded-[1.5rem] border border-white/10 bg-[linear-gradient(180deg,rgba(18,32,42,0.96)_0%,rgba(8,14,26,0.98)_100%)] p-5 shadow-[0_0_40px_rgba(0,0,0,0.20)] sm:rounded-[2rem] lg:p-7" aria-labelledby="seo-trend-title">
             <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
               <div>
@@ -134,7 +132,8 @@ function SeoGrowthPageContent() {
               </div>
             </div>
           </section>
-
+      </div></div> },
+      { id: "strategy", label: seoGrowth.sections.strategy, tone: "dark", content: <div className="dashboard-slide"><div className="dashboard-slide-inner">
           <section className="rounded-[1.5rem] border border-white/10 bg-[linear-gradient(180deg,rgba(18,32,42,0.96)_0%,rgba(8,14,26,0.98)_100%)] p-5 shadow-[0_0_40px_rgba(0,0,0,0.20)] sm:rounded-[2rem] lg:p-7" aria-labelledby="seo-strategy-title">
             <h2 id="seo-strategy-title" className="text-xs uppercase tracking-[0.28em] text-emerald-200">{seoGrowth.sections.strategy}</h2>
             <div className="mt-5 grid gap-4">
@@ -151,9 +150,8 @@ function SeoGrowthPageContent() {
               ))}
             </div>
           </section>
-        </div>
-
-        <div className="grid gap-6 xl:grid-cols-3">
+      </div></div> },
+      { id: "health", label: seoGrowth.sections.health, tone: "light", content: <div className="dashboard-slide"><div className="dashboard-slide-inner">
           <section className="rounded-[1.5rem] border border-white/10 bg-[linear-gradient(180deg,rgba(18,32,42,0.96)_0%,rgba(8,14,26,0.98)_100%)] p-5 shadow-[0_0_40px_rgba(0,0,0,0.20)] sm:rounded-[2rem] lg:p-7" aria-labelledby="seo-health-title">
             <h2 id="seo-health-title" className="text-xs uppercase tracking-[0.28em] text-emerald-200">{seoGrowth.sections.health}</h2>
             <div className="mt-5 space-y-4">
@@ -166,7 +164,8 @@ function SeoGrowthPageContent() {
               ))}
             </div>
           </section>
-
+      </div></div> },
+      { id: "keywords", label: seoGrowth.sections.keywords, tone: "dark", content: <div className="dashboard-slide"><div className="dashboard-slide-inner">
           <section className="rounded-[1.5rem] border border-white/10 bg-[linear-gradient(180deg,rgba(18,32,42,0.96)_0%,rgba(8,14,26,0.98)_100%)] p-5 shadow-[0_0_40px_rgba(0,0,0,0.20)] sm:rounded-[2rem] lg:p-7" aria-labelledby="seo-keywords-title">
             <h2 id="seo-keywords-title" className="text-xs uppercase tracking-[0.28em] text-emerald-200">{seoGrowth.sections.keywords}</h2>
             <div className="mt-5 space-y-4">
@@ -187,7 +186,8 @@ function SeoGrowthPageContent() {
               })}
             </div>
           </section>
-
+      </div></div> },
+      { id: "content", label: seoGrowth.sections.content, tone: "light", content: <div className="dashboard-slide"><div className="dashboard-slide-inner">
           <section className="rounded-[1.5rem] border border-white/10 bg-[linear-gradient(180deg,rgba(18,32,42,0.96)_0%,rgba(8,14,26,0.98)_100%)] p-5 shadow-[0_0_40px_rgba(0,0,0,0.20)] sm:rounded-[2rem] lg:p-7" aria-labelledby="seo-content-title">
             <h2 id="seo-content-title" className="text-xs uppercase tracking-[0.28em] text-emerald-200">{seoGrowth.sections.content}</h2>
             <ul className="mt-5 space-y-3">
@@ -199,8 +199,6 @@ function SeoGrowthPageContent() {
               ))}
             </ul>
           </section>
-        </div>
-
         <section className="rounded-[1.5rem] border border-emerald-300/20 bg-emerald-300/[0.06] p-5 shadow-[0_0_40px_rgba(0,0,0,0.20)] sm:rounded-[2rem] lg:p-7">
           <div className="flex items-center gap-3">
             <FaChartLine className="text-emerald-200" aria-hidden="true" />
@@ -214,8 +212,8 @@ function SeoGrowthPageContent() {
             ))}
           </div>
         </section>
-      </div>
-    </section>
+      </div></div> },
+    ]} />
   );
 }
 

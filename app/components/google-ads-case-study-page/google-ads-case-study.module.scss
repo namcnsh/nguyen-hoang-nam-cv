@@ -31,7 +31,7 @@
 .backRow { display: flex; justify-content: flex-start; }
 .backLink { display: inline-flex; min-height: 44px; align-items: center; gap: 10px; border-radius: 999px; padding: 8px 14px; color: var(--case-muted); font-size: 14px; text-decoration: none; transition: color 200ms ease, background-color 200ms ease; }
 .backLink:hover { background: rgb(255 255 255 / 5%); color: var(--case-white); }
-.backLink:focus-visible, .contactButton:focus-visible { outline: 2px solid var(--case-focus); outline-offset: 3px; }
+.backLink:focus-visible { outline: 2px solid var(--case-focus); outline-offset: 3px; }
 
 .hero, .panel, .kpiCard, .takeaway {
   border: 1px solid var(--case-card-border);
@@ -57,7 +57,8 @@
 .heroAmount { color: var(--case-slate-200); font-size: 11px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .heroChartNote { margin-top: 16px; color: var(--case-slate-400); font-size: 12px; line-height: 1.5; }
 
-.kpiSection { display: grid; grid-template-columns: 1fr; gap: 16px; }
+.kpiSection { display: grid; grid-template-columns: 1fr; gap: 16px; padding-top: 10px; }
+.kpiSection > .sectionTitle { grid-column: 1 / -1; justify-self: center; text-align: center; }
 .kpiCard { min-width: 0; padding: 20px; }
 .kpiLabel { color: var(--case-slate-400); font-size: 12px; font-weight: 600; letter-spacing: .12em; line-height: 1.5; text-transform: uppercase; }
 .kpiValue { margin-top: 14px; color: var(--case-white); font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: -.03em; line-height: 1.15; overflow-wrap: anywhere; }
@@ -88,8 +89,6 @@
 .sourceList li { color: var(--case-muted); font-size: 14px; line-height: 1.65; }
 .takeaway { border-color: rgb(94 234 212 / 24%); background: linear-gradient(140deg, rgb(45 212 191 / 10%), rgb(18 26 43 / 96%) 52%, rgb(8 13 32 / 98%)); padding: 24px 20px; }
 .takeawayCopy { max-width: 72ch; margin-top: 14px; color: var(--case-slate-200); font-size: 16px; line-height: 1.7; }
-.contactButton { display: inline-flex; min-height: 48px; align-items: center; justify-content: center; gap: 10px; margin-top: 24px; border-radius: 999px; background: var(--case-white); padding: 12px 18px; color: #070913; font-size: 14px; font-weight: 700; text-decoration: none; transition: transform 200ms ease, background-color 200ms ease; }
-.contactButton:hover { transform: translateY(-2px); background: #f0fdfa; }
 .srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; clip-path: inset(50%); }
 
 @media (min-width: 640px) {
@@ -112,6 +111,14 @@
   .quarterBarCell { grid-column: auto; }
 }
 
+@media (min-width: 768px) and (max-width: 1023px) {
+  .kpiSection { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+  .kpiCard { padding: 16px 10px; }
+  .kpiLabel { font-size: 10px; letter-spacing: .06em; }
+  .kpiValue { font-size: clamp(18px, 2.6vw, 24px); }
+  .kpiDetail { font-size: 12px; }
+}
+
 @media (min-width: 1024px) {
   .page { gap: 28px; padding-top: 40px; }
   .hero { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: center; gap: 32px; padding: 36px; }
@@ -121,6 +128,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .backLink, .contactButton { transition: none; }
-  .contactButton:hover { transform: none; }
+  .backLink { transition: none; }
 }
