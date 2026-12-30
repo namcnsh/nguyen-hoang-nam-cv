@@ -12,7 +12,11 @@ function HeroSection() {
 
   return (
     <section data-section-id="home" className="denzel-hero">
-      <div className="denzel-hero-image"><Image src={personal.profile} alt={personal.name} fill sizes="(max-width: 700px) 100vw, 72vw" priority /></div>
+      <div className="denzel-hero-image">
+        <div className="denzel-hero-image-frame">
+          <Image src={personal.heroProfile ?? personal.profile} alt={personal.name} fill sizes="(max-width: 700px) 100vw, 57vh" priority />
+        </div>
+      </div>
       <div className="denzel-hero-shade" aria-hidden="true" />
       <div className="denzel-hero-copy">
         <p className="denzel-hero-role">{personal.designation}</p>
