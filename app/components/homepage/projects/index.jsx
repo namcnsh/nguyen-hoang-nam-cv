@@ -3,9 +3,73 @@ import Link from 'next/link';
 import { FaArrowRight, FaExternalLinkAlt } from 'react-icons/fa';
 
 import { useI18n } from '@/app/components/i18n-provider';
+import styles from './python-reporting-case-study.module.scss';
+
+const pipelineByLocale = {
+  vi: [
+    ['01', 'UCI Bank', 'Dữ liệu công khai'],
+    ['02', 'Python', 'pandas'],
+    ['03', 'Tổng hợp', 'Kiểm tra chất lượng'],
+    ['04', 'JSON', 'Excel'],
+    ['05', 'Next.js', 'Dashboard'],
+  ],
+  en: [
+    ['01', 'UCI Bank', 'Public data'],
+    ['02', 'Python', 'pandas'],
+    ['03', 'Aggregate', 'Quality checks'],
+    ['04', 'JSON', 'Excel'],
+    ['05', 'Next.js', 'Dashboard'],
+  ],
+};
+
+function PythonReportingProjectCard({ project, locale, viewDemo }) {
+  const pipeline = pipelineByLocale[locale] ?? pipelineByLocale.en;
+  const processLabel = locale === 'vi' ? 'Xem quy trình' : 'View workflow';
+  const sourceLabel = locale === 'vi' ? 'UCI Bank Marketing · 41.188 bản ghi · dữ liệu công khai CC BY 4.0' : 'UCI Bank Marketing · 41,188 records · public CC BY 4.0 data';
+
+  return (
+    <article id="project-2" className={styles.card}>
+      <div className={styles.copy}>
+        <div className={styles.topline}>
+          <span className={styles.index}>#02 / PYTHON REPORTING</span>
+          <span className={styles.role}>{project.role}</span>
+        </div>
+        <h3 className={styles.title}>{project.name}</h3>
+        <p className={styles.description}>{project.description}</p>
+        <p className={styles.source}>{sourceLabel}</p>
+        <ul className={styles.tools} aria-label={locale === 'vi' ? 'Công nghệ' : 'Technologies'}>
+          {project.tools.map((tool) => <li key={tool}>{tool}</li>)}
+        </ul>
+        <div className={styles.actions}>
+          <Link href="/dashboard-demo" className={styles.primaryAction}>
+            {project.ctaLabel ?? viewDemo}<FaArrowRight aria-hidden="true" />
+          </Link>
+          <Link href="/dashboard-demo#automation" className={styles.secondaryAction}>{processLabel}</Link>
+        </div>
+      </div>
+
+      <div className={styles.pipelinePanel} aria-label={locale === 'vi' ? 'Các bước tự động hoá' : 'Automation pipeline'}>
+        <div className={styles.panelHead}>
+          <span>{locale === 'vi' ? 'LUỒNG BÁO CÁO' : 'REPORTING WORKFLOW'}</span>
+          <span className={styles.liveMark}><i />PYTHON</span>
+        </div>
+        <ol className={styles.pipeline}>
+          {pipeline.map(([number, title, detail], index) => (
+            <li key={number}>
+              <span className={styles.stepNumber}>{number}</span>
+              <span className={styles.stepCopy}><strong>{title}</strong><small>{detail}</small></span>
+              {index < pipeline.length - 1 ? <span className={styles.connector} aria-hidden="true" /> : null}
+            </li>
+          ))}
+        </ol>
+        <p className={styles.panelFoot}>{locale === 'vi' ? 'Nguồn UCI · pipeline có thể chạy lại' : 'UCI source · repeatable pipeline'}</p>
+      </div>
+    </article>
+  );
+}
 
 const Projects = () => {
-  const { dictionary } = useI18n();
+  const { dictionary, locale } = useI18n();
   const { sections } = dictionary.home;
   const { viewDemo } = dictionary.common;
 
@@ -20,7 +84,10 @@ const Projects = () => {
 
       <div className="grid gap-6">
         {dictionary.projects.slice(0, 4).map((project) => {
-          const demoHref = project.id === 2 ? "/dashboard-demo" : project.demo;
+          if (project.id === 2) {
+            return <PythonReportingProjectCard key={project.id} project={project} locale={locale} viewDemo={viewDemo} />;
+          }
+          const demoHref = project.demo;
           return (
           <article
             id={`project-${project.id}`}
