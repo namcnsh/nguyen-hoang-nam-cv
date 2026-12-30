@@ -72,6 +72,7 @@ const Projects = () => {
   const { dictionary, locale } = useI18n();
   const { sections } = dictionary.home;
   const { viewDemo } = dictionary.common;
+  const displayedProjects = dictionary.projects.slice(0, 4).sort((left, right) => Number(left.id === 2) - Number(right.id === 2));
 
   return (
     <section data-section-id="projects" className="relative z-50 my-12 lg:my-24">
@@ -82,8 +83,8 @@ const Projects = () => {
         <span className="h-px flex-1 bg-gradient-to-r from-violet-500/40 to-transparent" />
       </div>
 
-      <div className="grid gap-6">
-        {dictionary.projects.slice(0, 4).map((project) => {
+      <div className={styles.projectGrid}>
+        {displayedProjects.map((project) => {
           if (project.id === 2) {
             return <PythonReportingProjectCard key={project.id} project={project} locale={locale} viewDemo={viewDemo} />;
           }
