@@ -57,6 +57,30 @@ export default function FullPageShell({ sections, className = "" }) {
   }, [sections]);
 
   const activeSection = sections[activeIndex];
+  const menuEntries = useMemo(() => {
+    const entries = [];
+    const groups = new Map();
+    sections.forEach((section, index) => {
+      if (!section.menuGroup) {
+        entries.push({ key: section.id, label: section.label, targetIndex: index, sectionIndexes: [index] });
+        return;
+      }
+      const group = groups.get(section.menuGroup.id);
+      if (group) {
+        group.sectionIndexes.push(index);
+        return;
+      }
+      const entry = {
+        key: section.menuGroup.id,
+        label: section.menuGroup.label,
+        targetIndex: index,
+        sectionIndexes: [index],
+      };
+      groups.set(section.menuGroup.id, entry);
+      entries.push(entry);
+    });
+    return entries;
+  }, [sections]);
   const pushSectionHistory = useCallback((index) => {
     const section = sectionsRef.current[index];
     if (typeof window === "undefined" || !section) return;
@@ -71,6 +95,7 @@ export default function FullPageShell({ sections, className = "" }) {
     const bounded = Math.max(0, Math.min(sectionsRef.current.length - 1, nextIndex));
     const section = sectionsRef.current[bounded];
     if (!section) return;
+    if (stageRef.current) stageRef.current.scrollTop = 0;
     setActiveIndex(bounded);
     if (updateHistory) pushSectionHistory(bounded);
     if (focus) {
@@ -101,6 +126,7 @@ export default function FullPageShell({ sections, className = "" }) {
   useEffect(() => {
     const syncHistory = () => {
       const hash = typeof window === "undefined" ? "" : decodeHash(window.location.hash.slice(1));
+      if (stageRef.current) stageRef.current.scrollTop = 0;
       setActiveIndex(readHash(sectionsRef.current));
       setContactOpen(hash === "contact");
     };
@@ -317,7 +343,7 @@ export default function FullPageShell({ sections, className = "" }) {
           {[{ value: "vi", label: "VI" }, { value: "en", label: "EN" }].map((item) => <button key={item.value} type="button" aria-pressed={locale === item.value} onClick={() => setLocale(item.value)}>{item.label}</button>)}
         </div>
         <ol className={styles.menuItems}>
-          {sections.map((section, index) => <li key={section.id}><button type="button" aria-current={index === activeIndex ? "step" : undefined} onClick={() => { setMenuOpen(false); goTo(index, { focus: true, resetScroll: true }); }}>{section.label}</button></li>)}
+          {menuEntries.map((entry) => <li key={entry.key}><button type="button" aria-current={entry.sectionIndexes.includes(activeIndex) ? "step" : undefined} onClick={() => { setMenuOpen(false); goTo(entry.targetIndex, { focus: true, resetScroll: true }); }}>{entry.label}</button></li>)}
         </ol>
         <button type="button" className={styles.menuContact} onClick={openContactDialog}>{dictionary.home.hero.contactCta}</button>
         <div className={styles.menuSocials}>{socials.map(({ key, Icon, href, label }) => <a key={key} href={href} target="_blank" rel="noopener noreferrer" aria-label={label}><Icon aria-hidden="true" /></a>)}</div>
