@@ -193,8 +193,8 @@
 :global(.fp-denzel [data-section-id="skills"] article > div:first-child) { display: none; }
 :global(.fp-denzel [data-section-id="skills"] article > div:nth-child(2) > div:first-child) { border: 0 !important; border-radius: 0 !important; background: transparent !important; }
 :global(.fp-denzel [data-section-id="skills"] article p) { color: #343434 !important; font: 700 1.1rem/1.25 var(--font-karla),sans-serif; }
-:global(.fp-denzel [data-section-id="projects"] article) { border: 0 !important; border-top: 1px solid rgba(255,255,255,.32) !important; background: linear-gradient(105deg,#0b0b0d,#17171a) !important; transition: background-color 500ms ease, transform 5s ease; }
-:global(.fp-denzel [data-section-id="projects"] article:hover), :global(.fp-denzel [data-section-id="projects"] article:focus-within) { background: linear-gradient(105deg,#1b001d,#21131c) !important; }
+:global(.fp-denzel [data-section-id="projects"] article) { border: 0 !important; border-top: 1px solid rgba(255,255,255,.32) !important; background: linear-gradient(105deg,rgba(11,11,13,.86),rgba(23,23,26,.86)) !important; transition: background-color 500ms ease; }
+:global(.fp-denzel [data-section-id="projects"] article:hover), :global(.fp-denzel [data-section-id="projects"] article:focus-within) { background: linear-gradient(105deg,rgba(27,0,29,.88),rgba(33,19,28,.88)) !important; }
 :global(.fp-denzel [data-section-id="projects"] .text-white) { color: #fff !important; }
 :global(.fp-denzel [data-section-id="ads-screenshots"] article) { border: 0 !important; border-top: 1px solid rgba(0,0,0,.22) !important; background: transparent !important; }
 :global(.fp-denzel [data-section-id="ads-screenshots"] img) { border-radius: 0 !important; }
