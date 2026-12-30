@@ -1,0 +1,93 @@
+name: UCI marketing report
+
+on:
+  push:
+    paths:
+      - "app/**"
+      - "utils/**"
+      - "package.json"
+      - "package-lock.json"
+      - "next.config.*"
+      - "jsconfig.json"
+      - "eslint.config.*"
+      - "reporting/marketing/**"
+      - "docs/marketing-dashboard/**"
+      - "public/reports/marketing/**"
+      - ".github/workflows/marketing-report.yml"
+  pull_request:
+    paths:
+      - "app/**"
+      - "utils/**"
+      - "package.json"
+      - "package-lock.json"
+      - "next.config.*"
+      - "jsconfig.json"
+      - "eslint.config.*"
+      - "reporting/marketing/**"
+      - "docs/marketing-dashboard/**"
+      - "public/reports/marketing/**"
+      - ".github/workflows/marketing-report.yml"
+  workflow_dispatch:
+  schedule:
+    - cron: "23 5 * * 1"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: uci-marketing-report-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: reporting/marketing/requirements.lock
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - name: Install report dependencies
+        run: python -m pip install -r reporting/marketing/requirements.lock
+      - name: Test report calculations
+        run: python -m unittest discover -s reporting/marketing/tests
+      - name: Validate committed website report
+        run: python -m reporting.marketing check
+      - name: Install website dependencies
+        run: npm ci
+      - name: Lint website
+        run: npm run lint
+      - name: Build website
+        run: npm run build
+      - name: Build a fresh report outside the website source
+        if: github.event_name != 'pull_request'
+        env:
+          REPORT_DIR: ${{ runner.temp }}/marketing-report
+        run: |
+          mkdir -p "$REPORT_DIR"
+          python -m reporting.marketing build --manifest "$REPORT_DIR/manifest.json"
+      - name: Validate fresh report artifact
+        if: github.event_name != 'pull_request'
+        env:
+          REPORT_DIR: ${{ runner.temp }}/marketing-report
+        run: python -m reporting.marketing check --manifest "$REPORT_DIR/manifest.json"
+      - name: Read fresh report ID
+        if: github.event_name != 'pull_request'
+        id: report
+        env:
+          REPORT_DIR: ${{ runner.temp }}/marketing-report
+        run: echo "report_id=$(python -c 'import json,os; print(json.load(open(os.path.join(os.environ["REPORT_DIR"], "manifest.json")))["report_id"])')" >> "$GITHUB_OUTPUT"
+      - name: Upload fresh report artifact
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: uci-marketing-report-${{ github.run_id }}
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/marketing-report/manifest.json
+            ${{ runner.temp }}/marketing-report/releases/${{ steps.report.outputs.report_id }}/**
