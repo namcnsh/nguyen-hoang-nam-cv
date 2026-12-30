@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { DEFAULT_LOCALE, LOCALE_COOKIE_NAME, normalizeLocale } from "../../utils/i18n/config";
 import { getDictionary } from "../../utils/i18n/dictionaries";
@@ -10,10 +10,6 @@ const I18nContext = createContext(null);
 export function I18nProvider({ initialLocale = DEFAULT_LOCALE, children }) {
   const router = useRouter();
   const [locale, setLocaleState] = useState(() => normalizeLocale(initialLocale));
-
-  useEffect(() => {
-    setLocaleState(normalizeLocale(initialLocale));
-  }, [initialLocale]);
 
   const setLocale = useCallback(
     (nextLocale) => {
