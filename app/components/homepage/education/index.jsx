@@ -37,7 +37,7 @@ function Education() {
                       {education.institution}
                     </p>
                   </div>
-                  <p className="shrink-0 border-l-2 border-[#d4f21b] px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-[#d4f21b]">
+                  <p className="denzel-education-duration">
                     {education.duration}
                   </p>
                 </div>

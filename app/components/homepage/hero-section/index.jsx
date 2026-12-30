@@ -19,7 +19,7 @@ function HeroSection() {
         <p className="denzel-hero-greeting"><span>{hero.greetingHighlight}</span>{" "}{hero.greetingRest}</p>
         <h1><span className="denzel-hero-name">{personal.name}</span></h1>
         <div className="denzel-hero-actions">
-          <a href={`mailto:${personal.email}`}>{hero.contactCta}</a>
+          <Link href="#contact">{hero.contactCta}</Link>
           <Link href="#projects">{hero.caseStudyCta}</Link>
         </div>
       </div>

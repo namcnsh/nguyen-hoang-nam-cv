@@ -45,7 +45,7 @@ const screenshots = [
     src: "/ads-capture/ads-tiktok-image-1.png",
     width: 1836,
     height: 945,
-    accent: "from-emerald-500/30 to-lime-400/10",
+    accent: "from-emerald-500/30 to-pink-500/10",
   },
 ];
 
