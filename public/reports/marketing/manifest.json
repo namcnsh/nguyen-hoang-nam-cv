@@ -1,0 +1,181 @@
+{
+  "schema_version": 2,
+  "status": "ready",
+  "report_id": "uci-marketing-20261230-053216795280-74adfc57",
+  "built_at": "2026-12-30T05:32:16Z",
+  "source": {
+    "name": "UCI Bank Marketing",
+    "url": "https://archive.ics.uci.edu/static/public/222/bank+marketing.zip",
+    "page": "https://archive.ics.uci.edu/dataset/222/bank+marketing",
+    "doi": "10.24432/C5K306",
+    "license": "CC BY 4.0",
+    "attribution": "Moro, S., Rita, P., & Cortez, P. (2014). Bank Marketing [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5K306",
+    "archive_sha256": "e0bf5f5de5b846e2f18e9d90606637267d46dfa260e0f17bb12e605db5efbeb4",
+    "csv_sha256": "74adfc578bf77a7ff4bb1ba4a9f8709d9e3c6907342959c2c8416847e0afb4d8",
+    "records": 41188
+  },
+  "scopes": {
+    "all|all": {
+      "data": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/data/month-all__contact-all.json"
+    },
+    "all|cellular": {
+      "data": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/data/month-all__contact-cellular.json"
+    },
+    "all|telephone": {
+      "data": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/data/month-all__contact-telephone.json"
+    },
+    "mar|all": {
+      "data": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/data/month-mar__contact-all.json"
+    },
+    "mar|cellular": {
+      "data": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/data/month-mar__contact-cellular.json"
+    },
+    "mar|telephone": {
+      "data": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/data/month-mar__contact-telephone.json"
+    },
+    "apr|all": {
+      "data": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/data/month-apr__contact-all.json"
+    },
+    "apr|cellular": {
+      "data": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/data/month-apr__contact-cellular.json"
+    },
+    "apr|telephone": {
+      "data": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/data/month-apr__contact-telephone.json"
+    },
+    "may|all": {
+      "data": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/data/month-may__contact-all.json"
+    },
+    "may|cellular": {
+      "data": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/data/month-may__contact-cellular.json"
+    },
+    "may|telephone": {
+      "data": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/data/month-may__contact-telephone.json"
+    },
+    "jun|all": {
+      "data": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/data/month-jun__contact-all.json"
+    },
+    "jun|cellular": {
+      "data": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/data/month-jun__contact-cellular.json"
+    },
+    "jun|telephone": {
+      "data": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/data/month-jun__contact-telephone.json"
+    },
+    "jul|all": {
+      "data": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/data/month-jul__contact-all.json"
+    },
+    "jul|cellular": {
+      "data": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/data/month-jul__contact-cellular.json"
+    },
+    "jul|telephone": {
+      "data": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/data/month-jul__contact-telephone.json"
+    },
+    "aug|all": {
+      "data": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/data/month-aug__contact-all.json"
+    },
+    "aug|cellular": {
+      "data": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/data/month-aug__contact-cellular.json"
+    },
+    "aug|telephone": {
+      "data": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/data/month-aug__contact-telephone.json"
+    },
+    "sep|all": {
+      "data": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/data/month-sep__contact-all.json"
+    },
+    "sep|cellular": {
+      "data": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/data/month-sep__contact-cellular.json"
+    },
+    "sep|telephone": {
+      "data": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/data/month-sep__contact-telephone.json"
+    },
+    "oct|all": {
+      "data": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/data/month-oct__contact-all.json"
+    },
+    "oct|cellular": {
+      "data": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/data/month-oct__contact-cellular.json"
+    },
+    "oct|telephone": {
+      "data": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/data/month-oct__contact-telephone.json"
+    },
+    "nov|all": {
+      "data": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/data/month-nov__contact-all.json"
+    },
+    "nov|cellular": {
+      "data": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/data/month-nov__contact-cellular.json"
+    },
+    "nov|telephone": {
+      "data": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/data/month-nov__contact-telephone.json"
+    },
+    "dec|all": {
+      "data": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/data/month-dec__contact-all.json"
+    },
+    "dec|cellular": {
+      "data": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/data/month-dec__contact-cellular.json"
+    },
+    "dec|telephone": {
+      "data": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/data/month-dec__contact-telephone.json"
+    }
+  },
+  "exports": {
+    "workbook": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/marketing-report.xlsx",
+    "source": "/reports/marketing/releases/uci-marketing-20261230-053216795280-74adfc57/source.zip"
+  },
+  "quality": {
+    "records": 41188,
+    "exact_full_row_duplicates_retained": 12,
+    "empty_cells": 0,
+    "unknown_by_field": {
+      "job": 330,
+      "marital": 80,
+      "education": 1731,
+      "default": 8597,
+      "housing": 990,
+      "loan": 990,
+      "contact": 0,
+      "month": 0,
+      "day_of_week": 0,
+      "poutcome": 0
+    },
+    "outcome_yes": 4640,
+    "outcome_no": 36548,
+    "campaign_min": 1,
+    "campaign_max": 56
+  },
+  "output_sha256": {
+    "data/month-all__contact-all.json": "38748e5ceb1e1498187dfe449ce66a072751d1763a5ff265d2f410b371d1143f",
+    "data/month-all__contact-cellular.json": "f9314d3a6b380739f70fdf391453dfdef0880a0ec926a579ff94c5dd31056f55",
+    "data/month-all__contact-telephone.json": "0f86bc21e9ef1ff8e9416ec308395045a5645755890bbc23c37558969bff40f4",
+    "data/month-apr__contact-all.json": "759ff152cf55ee107f78ec115692cb3a95899595087dd9a0451443d004afbc9f",
+    "data/month-apr__contact-cellular.json": "f7aa50047aad1c57cbcc767a5341bd0a3941ec0f1042e6ce2e67bea82add61d7",
+    "data/month-apr__contact-telephone.json": "173e0f07486e661fa2aabcc37d8de8a905de29ade98996f88672ddd526658a67",
+    "data/month-aug__contact-all.json": "9fc365c1d62b563e473e93231398c7c5dd694b00a37502a5b418ed6ab0c7fe68",
+    "data/month-aug__contact-cellular.json": "b1a8df7ce8e245b3b8fb107a5788390e52a39925faa6e71b411d7b18070bdfd4",
+    "data/month-aug__contact-telephone.json": "a173082e8f5396c1945194fc4ea2ff117fc2d03de9aa5a7bf253b317e577d356",
+    "data/month-dec__contact-all.json": "b7a826da581353f0f66e2811af560ec0bfc22a8c290e00f37c5f1e4c52ad87cc",
+    "data/month-dec__contact-cellular.json": "a8c220d35058d0d9be1692558a3305c3b07d6ad476dc2b8caec61d19de31a291",
+    "data/month-dec__contact-telephone.json": "7b3bb24938b409f5568109ae83304bb04f67d51509dbbaf9b2a206c260399ad3",
+    "data/month-jul__contact-all.json": "8f22c9238d46e23907dc5590fab4cb00c627468ccef4dd35c6f0d2790fd70f87",
+    "data/month-jul__contact-cellular.json": "9f40693455e840bc9335166cdb6709192b07e8035832aa14d792c38707dcfa15",
+    "data/month-jul__contact-telephone.json": "9345cf268da051036ee51558b2e58de5230ce27bd34938f32f47521d01d02f06",
+    "data/month-jun__contact-all.json": "0f95ae279241ae7335c94feff0d3eba440af05459401dd63d593ca096d2f55a3",
+    "data/month-jun__contact-cellular.json": "4d956d7a97673e65336135c9776c0196a5e627e5d8c9d6739338287bb570c098",
+    "data/month-jun__contact-telephone.json": "a5cf1ecb086f14e66361131185aac82ba71a5d54d5caf4bc20409c66fdaa8d73",
+    "data/month-mar__contact-all.json": "1c80800fa790467a668e33a4a765ddb94b2e236a5428d1ebb297520289283b6b",
+    "data/month-mar__contact-cellular.json": "aac2132c85bf8c9dc61cae13f6b4301f5df3b71a94a9abed17190c676290d1f3",
+    "data/month-mar__contact-telephone.json": "7e9c155309e85008e666d896b6bf5c7c162bb05ef17656ee356cdda337df4574",
+    "data/month-may__contact-all.json": "c2850f1f63c97e54fda8b455530518d645a771b2425abf055c72357b16d42047",
+    "data/month-may__contact-cellular.json": "29272bcc2f99243710362800bc16d14aee91b3bed0a5638d918740ec334af7ab",
+    "data/month-may__contact-telephone.json": "5562d47df95de82a4b22bbd28b87cf1193b723373f1efae0a439a721ad4ccee3",
+    "data/month-nov__contact-all.json": "bcdfe47d34eaa0f94c8ccfbc60841713371900dffb4b616f6e4575040eafed13",
+    "data/month-nov__contact-cellular.json": "eeb2c7a8d1a161dc0ef59dd9921f7fe6a75e79e171e8ff467eeba424d97c8911",
+    "data/month-nov__contact-telephone.json": "b5f7f1b8e79deb1867d3685b525c0b9c104def5e238141432ac6e7926cf08717",
+    "data/month-oct__contact-all.json": "9f467646f6b0b29e1f5d2b63775a6e614f807fa9662098a1b39108f270ecb66b",
+    "data/month-oct__contact-cellular.json": "9e30d53e38d1ee6f08eecada1d2110aa615938583e34bc67810d6a81da9e8e6a",
+    "data/month-oct__contact-telephone.json": "21a6b41cf41802f82ce813916014d81bad58ba9d61f60b2cef49168baa0bd4f4",
+    "data/month-sep__contact-all.json": "b8319629fcf98f5f9391ef247d300fcd4a982ea78038f23b1ac7de50f5bcf9e3",
+    "data/month-sep__contact-cellular.json": "e8fc24f85f71be867b1df30530719d02d055413b53bc37ae6fddc0dfe65bfcf8",
+    "data/month-sep__contact-telephone.json": "00cc23bc8bb438550790a3eaa46c765301824d1023362d1ce7d425215435af2e",
+    "marketing-report.xlsx": "dc379c91082677f8dd4af43e417cc65110daa150980e3c6d1dadd779cf424cc3",
+    "quality.json": "d44512259f6e46fc0f849d214d7446eedac70088e70c24810340e87daedcd35f",
+    "source.zip": "14a832d3f99e2e7fee35ce666812cf77d58a4b5e083056499e923261372c943e"
+  }
+}

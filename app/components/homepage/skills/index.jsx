@@ -4,13 +4,20 @@
 import { useI18n } from "@/app/components/i18n-provider";
 import { skillsImage } from "@/utils/skill-image";
 import Image from "next/image";
+import { SiGoogleads, SiMeta, SiTiktok } from "react-icons/si";
+
+const platformIcons = {
+  "Google Ads": { Icon: SiGoogleads, color: "#4285f4" },
+  "Meta Ads": { Icon: SiMeta, color: "#0866ff" },
+  "TikTok Ads": { Icon: SiTiktok, color: "#111111" },
+};
 
 function Skills() {
   const { dictionary } = useI18n();
   const { sections } = dictionary.home;
 
   return (
-    <section id="skills" className="relative z-50 my-12 border-t border-white/10 pt-10 lg:my-24 lg:pt-14">
+    <section data-section-id="skills" className="relative z-50 my-12 border-t border-white/10 pt-10 lg:my-24 lg:pt-14">
       <div className="mb-8 flex items-center gap-4">
         <span className="rounded-full border border-violet-400/30 bg-violet-500/10 px-4 py-2 text-xs font-semibold uppercase tracking-[0.28em] text-violet-100">
           {sections.skills}
@@ -22,6 +29,8 @@ function Skills() {
         {dictionary.skills.map((skill) => {
           const skillImage = skillsImage(skill);
           const skillImageSrc = skillImage && typeof skillImage === 'object' && 'src' in skillImage ? skillImage.src : null;
+          const platformIcon = platformIcons[skill];
+          const PlatformIcon = platformIcon?.Icon;
 
           return (
             <article
@@ -31,7 +40,9 @@ function Skills() {
               <div className="mb-4 h-px w-full bg-gradient-to-r from-transparent via-violet-400/50 to-transparent" />
               <div className="flex flex-col items-center justify-center gap-4 text-center">
                 <div className="flex h-14 w-14 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] p-3">
-                  {skillImageSrc ? (
+                  {PlatformIcon ? (
+                    <PlatformIcon size={40} color={platformIcon.color} aria-hidden="true" />
+                  ) : skillImageSrc ? (
                     <Image
                       src={skillImageSrc}
                       alt={skill}

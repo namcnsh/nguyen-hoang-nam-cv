@@ -10,12 +10,12 @@ export const projectsData = [
     },
     {
         id: 2,
-        name: 'Dashboard phân tích hiệu quả quảng cáo',
-        description: 'Tổng hợp dữ liệu, theo dõi chỉ số và hỗ trợ ra quyết định tối ưu quảng cáo dựa trên CPC, CTR, CPM, chi phí, lead và tỷ lệ chuyển đổi.',
-        tools: ['Microsoft Office', 'Google Analytics', 'Ads Data', 'Dashboard'],
-        role: 'Performance Marketing Specialist',
+        name: 'Tự động hoá báo cáo chiến dịch bằng Python',
+        description: 'Pipeline Python tải và kiểm tra bộ dữ liệu UCI Bank Marketing công khai, tính chỉ số theo nhóm và tạo báo cáo Excel cùng dashboard tương tác.',
+        tools: ['Python', 'pandas', 'UCI Dataset', 'Data Quality', 'Excel', 'Next.js'],
+        role: 'Python Reporting Project',
         code: '',
-        demo: '',
+        demo: '/dashboard-demo',
     },
     {
         id: 3,

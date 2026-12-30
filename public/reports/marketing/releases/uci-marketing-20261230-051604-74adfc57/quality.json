@@ -1,0 +1,21 @@
+{
+  "records": 41188,
+  "exact_full_row_duplicates_retained": 12,
+  "empty_cells": 0,
+  "unknown_by_field": {
+    "job": 330,
+    "marital": 80,
+    "education": 1731,
+    "default": 8597,
+    "housing": 990,
+    "loan": 990,
+    "contact": 0,
+    "month": 0,
+    "day_of_week": 0,
+    "poutcome": 0
+  },
+  "outcome_yes": 4640,
+  "outcome_no": 36548,
+  "campaign_min": 1,
+  "campaign_max": 56
+}

@@ -1,402 +1,485 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { FaArrowLeft, FaChartLine } from "react-icons/fa";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { FaArrowLeft, FaArrowUpRightFromSquare, FaChevronLeft, FaChevronRight, FaDownload, FaRotate } from "react-icons/fa6";
 import { useI18n } from "../i18n-provider";
+import styles from "./dashboard-demo.module.scss";
 
-function formatMetricValue(metricKey, value, locale) {
-  if (metricKey === "cpl") {
-    return locale === "en" ? `${new Intl.NumberFormat("en-US").format(value)} VND` : `${new Intl.NumberFormat("vi-VN").format(value)}đ`;
-  }
+const MONTHS = ["mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+const CONTACTS = ["cellular", "telephone"];
+const VIEWS = ["overview", "analysis", "data", "automation"];
+const HASH_ALIASES = {
+  home: "overview", about: "overview", overview: "overview",
+  trend: "analysis", month: "analysis", acquisition: "analysis", budget: "analysis", comparison: "analysis", funnel: "analysis",
+  products: "data", table: "data",
+  actions: "automation", methodology: "automation", source: "automation", automation: "automation",
+};
 
-  if (metricKey === "ctr") {
-    const formattedValue = value.toFixed(1);
-
-    return locale === "en" ? `${formattedValue}%` : `${formattedValue.replace(".", ",")}%`;
-  }
-
-  return `${value}`;
+function formatCount(value, locale) {
+  return new Intl.NumberFormat(locale === "vi" ? "vi-VN" : "en-US", { maximumFractionDigits: 0 }).format(value ?? 0);
 }
 
-function formatComparisonValue(metricKey, value, locale) {
-  if (metricKey === "spend" || metricKey === "cpl") {
-    return locale === "en" ? `${new Intl.NumberFormat("en-US").format(value)} VND` : `${new Intl.NumberFormat("vi-VN").format(value)}đ`;
+function formatRate(value, locale) {
+  if (value === null || value === undefined) return "—";
+  return new Intl.NumberFormat(locale === "vi" ? "vi-VN" : "en-US", { style: "percent", maximumFractionDigits: 1 }).format(value);
+}
+
+function formatAverage(value, locale) {
+  if (value === null || value === undefined) return "—";
+  return new Intl.NumberFormat(locale === "vi" ? "vi-VN" : "en-US", { maximumFractionDigits: 2 }).format(value);
+}
+
+function scopeKey(month, contact) {
+  return `${month}|${contact}`;
+}
+
+function layoutFor(size) {
+  if (size.width >= 1000 && size.height >= 560) return "wide";
+  if (size.width >= 640 && size.height >= 420) return "medium";
+  return "compact";
+}
+
+function pageCountFor(view, layout, shortViewport, compactTall) {
+  if (shortViewport) {
+    if (view === "overview") return 5;
+    if (view === "analysis") return 4;
+    if (view === "automation") return 8;
+    return 2;
   }
-
-  return value;
+  if (view === "overview" && (layout === "medium" || compactTall)) return 2;
+  const counts = {
+    wide: { overview: 1, analysis: 1, data: 1, automation: 2 },
+    medium: { overview: 3, analysis: 3, data: 2, automation: 3 },
+    compact: { overview: 4, analysis: 3, data: 2, automation: 4 },
+  };
+  return counts[layout][view];
 }
 
-function buildPath(values, maxValue) {
-  return values
-    .map((value, index) => {
-      const x = 40 + index * 74;
-      const y = 208 - (value / maxValue) * 150;
-      return `${index === 0 ? "M" : "L"}${x} ${y}`;
-    })
-    .join(" ");
+function changeUrl({ month, contact, view }, method = "replaceState") {
+  if (typeof window === "undefined") return;
+  const url = new URL(window.location.href);
+  url.searchParams.delete("period");
+  url.searchParams.delete("device");
+  if (month && month !== "all") url.searchParams.set("month", month);
+  else url.searchParams.delete("month");
+  if (contact && contact !== "all") url.searchParams.set("contact", contact);
+  else url.searchParams.delete("contact");
+  const next = `${url.pathname}${url.search}${view ? `#${view}` : url.hash}`;
+  window.history[method]({}, "", next);
 }
 
-function DashboardDemoPageContent() {
-  const { dictionary, locale } = useI18n();
-  const dashboard = dictionary.dashboard;
-  const metricOptions = dashboard.metricOptions;
-  const comparisonOptions = dashboard.comparisonOptions;
-  const dashboardSummary = dashboard.summary;
-  const budgetMix = dashboard.budgetMix;
-  const channelComparison = dashboard.channelComparison;
-  const insights = dashboard.insights;
-  const nextActions = dashboard.nextActions;
-  const performanceSeries = dashboard.performanceSeries;
-  const channelConfig = dashboard.channelConfig;
-  const chartChannels = useMemo(() => Object.keys(channelConfig), [channelConfig]);
-  const [activeMetric, setActiveMetric] = useState("leads");
-  const [activeChannel, setActiveChannel] = useState("MetaAds");
-  const [activeComparisonMetric, setActiveComparisonMetric] = useState("spend");
-  const [activeComparisonChannel, setActiveComparisonChannel] = useState("Meta Ads");
+function useMeasuredRegion(ref) {
+  const [size, setSize] = useState({ width: 0, height: 0, viewportHeight: 0 });
 
-  const metricData = performanceSeries[activeMetric];
+  useEffect(() => {
+    const element = ref.current;
+    if (!element) return undefined;
+    let frame = 0;
+    const measure = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const rect = element.getBoundingClientRect();
+        const next = { width: Math.round(rect.width), height: Math.round(rect.height), viewportHeight: Math.round(window.visualViewport?.height ?? window.innerHeight) };
+        setSize((current) => current.width === next.width && current.height === next.height && current.viewportHeight === next.viewportHeight ? current : next);
+      });
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    window.addEventListener("resize", measure, { passive: true });
+    window.addEventListener("orientationchange", measure, { passive: true });
+    window.visualViewport?.addEventListener("resize", measure, { passive: true });
+    document.fonts?.ready.then(measure).catch(() => {});
+    measure();
+    return () => {
+      cancelAnimationFrame(frame);
+      observer.disconnect();
+      window.removeEventListener("resize", measure);
+      window.removeEventListener("orientationchange", measure);
+      window.visualViewport?.removeEventListener("resize", measure);
+    };
+  }, [ref]);
 
-  const chartData = useMemo(() => {
-    const allValues = metricData.rows.flatMap((row) => chartChannels.map((channel) => row[channel]));
-    const maxValue = Math.max(...allValues);
+  return size;
+}
 
-    return chartChannels.map((channel) => ({
-      key: channel,
-      label: channelConfig[channel].label,
-      color: channelConfig[channel].color,
-      values: metricData.rows.map((row) => row[channel]),
-      path: buildPath(metricData.rows.map((row) => row[channel]), maxValue)
-    }));
-  }, [chartChannels, channelConfig, metricData.rows]);
+function MetricCard({ label, value, note, tone }) {
+  return (
+    <article className={`${styles.metricCard} ${tone ? styles[tone] : ""}`}>
+      <span className={styles.metricLabel}>{label}</span>
+      <strong className={styles.metricValue}>{value}</strong>
+      <span className={styles.metricNote}>{note}</span>
+    </article>
+  );
+}
 
-  const activePoint = metricData.rows[metricData.rows.length - 1];
-  const activeChannelLabel = channelConfig[activeChannel].label;
-  const activeValue = activePoint[activeChannel];
-  const comparisonMaxValue = Math.max(...channelComparison.map((item) => item[activeComparisonMetric]));
-  const activeComparisonData = channelComparison.find((item) => item.name === activeComparisonChannel) ?? channelComparison[0];
+function ReportHeading({ eyebrow, title, description }) {
+  return (
+    <header className={styles.reportHeading}>
+      <div>
+        <p className={styles.eyebrow}>{eyebrow}</p>
+        <h2>{title}</h2>
+      </div>
+      {description ? <p className={styles.reportDescription}>{description}</p> : null}
+    </header>
+  );
+}
 
-  const donutSegments = useMemo(() => {
-    const radius = 64;
-    const circumference = 2 * Math.PI * radius;
+function ScopeChart({ title, rows, field, copy, locale, valueLabel, note, showRecords = true }) {
+  const validRows = rows.filter((row) => row.records > 0);
+  const maxRate = Math.max(...validRows.map((row) => row.conversion_rate ?? 0), 0.01);
+  return (
+    <section className={styles.chartCard} aria-label={title}>
+      <div className={styles.cardHeading}>
+        <h3>{title}</h3>
+        {note ? <p>{note}</p> : null}
+      </div>
+      {validRows.length ? (
+        <div className={styles.barList} role="list">
+          {validRows.map((row) => {
+            const label = row[field] === "unknown" ? copy.data.unknown : field === "month" ? copy.months[row[field]] ?? row[field] : row[field];
+            const width = Math.max(2, ((row.conversion_rate ?? 0) / maxRate) * 100);
+            return (
+              <div className={styles.barRow} role="listitem" key={row[field]}>
+                <div className={styles.barLabels}><strong>{label}</strong><span>{showRecords ? formatCount(row.records, locale) : ""}</span></div>
+                <div className={styles.barTrack} aria-hidden="true"><span style={{ width: `${width}%` }} /></div>
+                <div className={styles.barValues}><b>{formatRate(row.conversion_rate, locale)}</b><small>{valueLabel ?? copy.chart.rate}</small></div>
+              </div>
+            );
+          })}
+        </div>
+      ) : <p className={styles.emptyState}>{copy.chart.noData}</p>}
+    </section>
+  );
+}
 
-    return budgetMix.map((item, index) => {
-      const length = circumference * (item.share / 100);
-      const dashOffset = budgetMix
-        .slice(0, index)
-        .reduce((sum, previousItem) => sum + circumference * (previousItem.share / 100), 0);
+function OutcomeCard({ totals, copy, locale, compact = false }) {
+  const total = totals.records || 0;
+  const subscribedWidth = total ? (totals.subscribed / total) * 100 : 0;
+  return (
+    <section className={`${styles.chartCard} ${compact ? styles.compactOutcome : ""}`} aria-label={copy.chart.outcome}>
+      <div className={styles.cardHeading}><h3>{copy.chart.outcome}</h3><p>{formatCount(total, locale)} {copy.chart.records}</p></div>
+      <div className={styles.outcomeBar} role="img" aria-label={`${copy.chart.success}: ${formatCount(totals.subscribed, locale)}; ${copy.chart.other}: ${formatCount(totals.not_subscribed, locale)}`}>
+        <span style={{ width: `${subscribedWidth}%` }} />
+      </div>
+      <div className={styles.outcomeLegend}>
+        <div><i className={styles.legendBlue} /><span>{copy.chart.success}</span><strong>{formatCount(totals.subscribed, locale)}</strong></div>
+        <div><i className={styles.legendGray} /><span>{copy.chart.other}</span><strong>{formatCount(totals.not_subscribed, locale)}</strong></div>
+      </div>
+      <p className={styles.outcomeRate}>{formatRate(totals.conversion_rate, locale)} <span>{copy.chart.rate}</span></p>
+    </section>
+  );
+}
 
-      return {
-        ...item,
-        radius,
-        circumference,
-        dashArray: `${length} ${circumference - length}`,
-        dashOffset: -dashOffset
-      };
-    });
-  }, [budgetMix]);
+function AggregateTable({ title, rows, field, copy, locale, rowLimit }) {
+  const [page, setPage] = useState(0);
+  const pageCount = Math.max(1, Math.ceil(rows.length / rowLimit));
+  const currentPage = Math.min(page, pageCount - 1);
+  const visibleRows = rows.slice(currentPage * rowLimit, (currentPage + 1) * rowLimit);
+  return (
+    <section className={styles.tableCard}>
+      <div className={styles.cardHeading}><h3>{title}</h3><span>{formatCount(rows.length, locale)} {copy.data.rows}</span></div>
+      <table className={styles.table}>
+        <thead><tr><th scope="col">{copy.data.category}</th><th scope="col">{copy.data.records}</th><th scope="col">{copy.data.subscribed}</th><th scope="col">{copy.data.rate}</th></tr></thead>
+        <tbody>
+          {visibleRows.map((row) => <tr key={row[field]}><th scope="row">{row[field] === "unknown" ? copy.data.unknown : field === "poutcome" && row[field] === "nonexistent" ? (locale === "vi" ? "Chưa liên hệ trước đó" : "No prior contact") : row[field]}</th><td>{formatCount(row.records, locale)}</td><td>{formatCount(row.subscribed, locale)}</td><td>{formatRate(row.conversion_rate, locale)}</td></tr>)}
+        </tbody>
+      </table>
+      {pageCount > 1 ? (
+        <div className={styles.tablePager}>
+            <span>{copy.data.page} {currentPage + 1} / {pageCount}</span>
+          <div>
+            <button type="button" aria-label={copy.pager.previous} disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}><FaChevronLeft aria-hidden="true" /></button>
+            <button type="button" aria-label={copy.pager.next} disabled={currentPage + 1 >= pageCount} onClick={() => setPage(currentPage + 1)}><FaChevronRight aria-hidden="true" /></button>
+          </div>
+        </div>
+      ) : null}
+    </section>
+  );
+}
+
+function Pager({ page, pageCount, copy, setPage, view }) {
+  if (pageCount <= 1) return null;
+  return (
+    <nav className={styles.screenPager} aria-label={copy.tabs[view]}>
+      <button type="button" onClick={() => setPage((value) => Math.max(0, value - 1))} disabled={page === 0}><FaChevronLeft aria-hidden="true" />{copy.pager.previous}</button>
+      <span>{copy.pager.page} {page + 1} {copy.pager.of} {pageCount}</span>
+      <button type="button" onClick={() => setPage((value) => Math.min(pageCount - 1, value + 1))} disabled={page + 1 >= pageCount}>{copy.pager.next}<FaChevronRight aria-hidden="true" /></button>
+    </nav>
+  );
+}
+
+function Workflow({ copy, stepIndex = null }) {
+  const steps = stepIndex === null ? copy.automation.steps : [copy.automation.steps[stepIndex]];
+  return (
+    <section className={styles.workflowCard}>
+      <div className={styles.cardHeading}><h3>{copy.automation.stepsTitle}</h3><span>Python → Next.js</span></div>
+      <ol className={styles.workflowList}>
+        {steps.map(([title, body], index) => { const number = stepIndex === null ? index : stepIndex; return <li key={title}><span className={styles.workflowNumber}>{String(number + 1).padStart(2, "0")}</span><div><strong>{title}</strong><p>{body}</p></div></li>; })}
+      </ol>
+    </section>
+  );
+}
+
+function HashValue({ label, value }) {
+  return <div className={styles.hashValue}><span>{label}</span><code title={value}>{value || "—"}</code></div>;
+}
+
+function DashboardDemoPageContent({ manifest, initialData, initialMonth = "all", initialContact = "all", initialView = "overview", loadError = false }) {
+  const { dictionary, locale, setLocale } = useI18n();
+  const copy = dictionary.dashboard;
+  const [month, setMonth] = useState(initialMonth);
+  const [contact, setContact] = useState(initialContact);
+  const [view, setView] = useState(initialView);
+  const [page, setPage] = useState(0);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [data, setData] = useState(initialData);
+  const [dataKey, setDataKey] = useState(initialData ? scopeKey(initialMonth, initialContact) : "");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(loadError);
+  const requestRef = useRef(0);
+  const cacheRef = useRef(initialData ? { [scopeKey(initialMonth, initialContact)]: initialData } : {});
+  const reportRegionRef = useRef(null);
+  const reportSize = useMeasuredRegion(reportRegionRef);
+  const layout = layoutFor(reportSize);
+  const shortViewport = reportSize.viewportHeight > 0 && reportSize.viewportHeight <= 560;
+  const compactTall = layout === "compact" && !shortViewport && reportSize.height >= 520;
+  const pageCount = pageCountFor(view, layout, shortViewport, compactTall);
+  const activePage = Math.min(page, pageCount - 1);
+  const selectedKey = scopeKey(month, contact);
+  const reportReady = manifest?.status === "ready";
+  const activeData = dataKey === selectedKey ? data : null;
+  const totals = activeData?.totals;
+  const source = manifest?.source ?? {};
+  const exports = manifest?.exports ?? {};
+  const selectedViewCopy = copy.views[view];
+  const rowLimit = shortViewport
+    ? Math.max(1, Math.min(4, Math.floor((reportSize.height - 150) / 34)))
+    : Math.max(4, Math.min(12, Math.floor((reportSize.height - 210) / 34)));
+
+  const selectView = useCallback((nextView, historyMethod = "pushState") => {
+    if (!VIEWS.includes(nextView)) return;
+    setView(nextView);
+    setPage(0);
+    changeUrl({ month, contact, view: nextView }, historyMethod);
+  }, [contact, month]);
+
+  useEffect(() => {
+    const syncHash = () => {
+      const key = window.location.hash.slice(1).toLowerCase();
+      const mapped = HASH_ALIASES[key];
+      if (mapped && mapped !== view) {
+        setView(mapped);
+        setPage(0);
+      }
+    };
+    syncHash();
+    window.addEventListener("hashchange", syncHash);
+    window.addEventListener("popstate", syncHash);
+    return () => {
+      window.removeEventListener("hashchange", syncHash);
+      window.removeEventListener("popstate", syncHash);
+    };
+  }, [view]);
+
+  useEffect(() => {
+    const key = scopeKey(month, contact);
+    const cached = cacheRef.current[key];
+    if (cached) {
+      setData(cached);
+      setDataKey(key);
+      setError(false);
+      setLoading(false);
+      return undefined;
+    }
+    const publicPath = manifest?.scopes?.[key]?.data;
+    if (!reportReady || typeof publicPath !== "string" || !publicPath.startsWith("/reports/marketing/releases/")) {
+      setDataKey("");
+      setError(true);
+      setLoading(false);
+      return undefined;
+    }
+    const requestId = ++requestRef.current;
+    const controller = new AbortController();
+    setLoading(true);
+    setError(false);
+    setDataKey("");
+    fetch(publicPath, { signal: controller.signal, cache: "force-cache" })
+      .then((response) => {
+        if (!response.ok) throw new Error("Unable to load the selected report scope.");
+        return response.json();
+      })
+      .then((payload) => {
+        if (requestId !== requestRef.current) return;
+        cacheRef.current[key] = payload;
+        setData(payload);
+        setDataKey(key);
+        setLoading(false);
+      })
+      .catch((fetchError) => {
+        if (fetchError.name === "AbortError" || requestId !== requestRef.current) return;
+        setError(true);
+        setLoading(false);
+      });
+    return () => controller.abort();
+  }, [contact, manifest, month, reportReady]);
+
+  const updateFilter = (key, value) => {
+    if (key === "month") setMonth(value);
+    if (key === "contact") setContact(value);
+    changeUrl({ month: key === "month" ? value : month, contact: key === "contact" ? value : contact, view });
+    setPage(0);
+  };
+
+  const retry = () => {
+    cacheRef.current = {};
+    setError(false);
+    setDataKey("");
+    setLoading(true);
+    const requestId = ++requestRef.current;
+    const key = scopeKey(month, contact);
+    const publicPath = manifest?.scopes?.[key]?.data;
+    if (!publicPath) {
+      setError(true);
+      setLoading(false);
+      return;
+    }
+    fetch(publicPath, { cache: "reload" })
+      .then((response) => { if (!response.ok) throw new Error("Could not reload the report."); return response.json(); })
+      .then((payload) => { if (requestId !== requestRef.current) return; cacheRef.current[key] = payload; setData(payload); setDataKey(key); setLoading(false); })
+      .catch(() => { if (requestId === requestRef.current) { setError(true); setLoading(false); } });
+  };
+
+  const monthRows = activeData?.by_month ?? [];
+  const contactRows = activeData?.by_contact ?? [];
+  const campaignRows = activeData?.by_campaign_contacts ?? [];
+  const previousRows = activeData?.by_previous_outcome ?? [];
+  const jobRows = activeData?.by_job ?? [];
+  const educationRows = activeData?.by_education ?? [];
+  const globalMetrics = useMemo(() => totals ? [
+    [copy.metrics.records, formatCount(totals.records, locale), copy.metricNotes.records, "blue"],
+    [copy.metrics.subscribed, formatCount(totals.subscribed, locale), copy.metricNotes.subscribed, "teal"],
+    [copy.metrics.rate, formatRate(totals.conversion_rate, locale), copy.metricNotes.rate, "blue"],
+    [copy.metrics.average, formatAverage(totals.avg_campaign_contacts, locale), copy.metricNotes.average, "amber"],
+  ] : [], [copy, locale, totals]);
+
+  const monthChart = <ScopeChart title={copy.chart.month} rows={monthRows} field="month" copy={copy} locale={locale} showRecords />;
+  const contactChart = <ScopeChart title={copy.chart.contact} rows={contactRows} field="contact" copy={copy} locale={locale} showRecords />;
+  const contactAnalysis = <ScopeChart title={copy.analysis.contact} rows={contactRows} field="contact" copy={copy} locale={locale} showRecords />;
+  const campaignAnalysis = <ScopeChart title={copy.analysis.campaign} rows={campaignRows} field="campaign_band" copy={copy} locale={locale} showRecords note={copy.analysis.frequencyNote} />;
+  const previousAnalysis = <ScopeChart title={copy.analysis.previous} rows={previousRows} field="poutcome" copy={copy} locale={locale} showRecords note={copy.analysis.previousNote} />;
+
+  let body = null;
+  if (!activeData) {
+    body = (
+      <div className={styles.statusState} role={error ? "alert" : "status"}>
+        <span className={styles.statusDot} />
+        <strong>{error ? copy.status.error : copy.status.loading}</strong>
+        {error ? <button type="button" onClick={retry}><FaRotate aria-hidden="true" />{copy.status.retry}</button> : null}
+      </div>
+    );
+  } else if (view === "overview") {
+    if (layout === "wide") {
+      body = <div className={`${styles.viewBody} ${styles.overviewWide}`}><div className={styles.metricGrid}>{globalMetrics.map(([label, value, note, tone]) => <MetricCard key={label} label={label} value={value} note={note} tone={tone} />)}</div><div className={styles.chartGrid}>{monthChart}{contactChart}</div><OutcomeCard totals={totals} copy={copy} locale={locale} compact /></div>;
+    } else if (shortViewport && activePage === 0) {
+      body = <div className={`${styles.viewBody} ${styles.overviewMetrics}`}><div className={styles.metricGrid}>{globalMetrics.map(([label, value, note, tone]) => <MetricCard key={label} label={label} value={value} note={note} tone={tone} />)}</div><p className={styles.scopeStatement}>{copy.metricNotes.rate}: <strong>{formatCount(totals.subscribed, locale)} / {formatCount(totals.records, locale)}</strong></p></div>;
+    } else if (shortViewport && activePage === 1) body = <div className={styles.viewBody}><ScopeChart title={copy.chart.month} rows={monthRows.slice(0, 5)} field="month" copy={copy} locale={locale} showRecords /></div>;
+    else if (shortViewport && activePage === 2) body = <div className={styles.viewBody}><ScopeChart title={copy.chart.month} rows={monthRows.slice(5)} field="month" copy={copy} locale={locale} showRecords /></div>;
+    else if (shortViewport && activePage === 3) body = <div className={styles.viewBody}>{contactChart}</div>;
+    else if (shortViewport && activePage === 4) body = <div className={styles.viewBody}><OutcomeCard totals={totals} copy={copy} locale={locale} /></div>;
+    else if ((layout === "medium" || compactTall) && activePage === 0) {
+      body = <div className={`${styles.viewBody} ${styles.overviewMetrics}`}><div className={styles.metricGrid}>{globalMetrics.map(([label, value, note, tone]) => <MetricCard key={label} label={label} value={value} note={note} tone={tone} />)}</div>{monthChart}</div>;
+    } else if ((layout === "medium" || compactTall) && activePage === 1) {
+      body = <div className={`${styles.viewBody} ${styles.chartGrid}`}>{contactChart}<OutcomeCard totals={totals} copy={copy} locale={locale} /></div>;
+    } else if (activePage === 0) {
+      body = <div className={`${styles.viewBody} ${styles.overviewMetrics}`}><div className={styles.metricGrid}>{globalMetrics.map(([label, value, note, tone]) => <MetricCard key={label} label={label} value={value} note={note} tone={tone} />)}</div><p className={styles.scopeStatement}>{copy.metricNotes.rate}: <strong>{formatCount(totals.subscribed, locale)} / {formatCount(totals.records, locale)}</strong></p></div>;
+    } else if (activePage === 1) body = <div className={styles.viewBody}>{monthChart}</div>;
+    else if (activePage === 2 && layout === "medium") body = <div className={`${styles.viewBody} ${styles.chartGrid}`}>{contactChart}<OutcomeCard totals={totals} copy={copy} locale={locale} /></div>;
+    else if (activePage === 2) body = <div className={styles.viewBody}>{contactChart}</div>;
+    else body = <div className={styles.viewBody}><OutcomeCard totals={totals} copy={copy} locale={locale} /></div>;
+  } else if (view === "analysis") {
+    body = shortViewport
+      ? <div className={styles.viewBody}>{activePage === 0 ? contactAnalysis : activePage === 1 ? <ScopeChart title={copy.analysis.campaign} rows={campaignRows.slice(0, 3)} field="campaign_band" copy={copy} locale={locale} showRecords note={copy.analysis.frequencyNote} /> : activePage === 2 ? <ScopeChart title={copy.analysis.campaign} rows={campaignRows.slice(3)} field="campaign_band" copy={copy} locale={locale} showRecords note={copy.analysis.frequencyNote} /> : previousAnalysis}</div>
+      : layout === "wide"
+      ? <div className={`${styles.viewBody} ${styles.analysisGrid}`}>{contactAnalysis}{campaignAnalysis}{previousAnalysis}</div>
+      : <div className={styles.viewBody}>{activePage === 0 ? contactAnalysis : activePage === 1 ? campaignAnalysis : previousAnalysis}</div>;
+  } else if (view === "data") {
+    body = layout === "wide"
+      ? <div className={`${styles.viewBody} ${styles.tableGrid}`}><AggregateTable title={copy.data.jobs} rows={jobRows} field="job" copy={copy} locale={locale} rowLimit={rowLimit} /><AggregateTable title={copy.data.education} rows={educationRows} field="education" copy={copy} locale={locale} rowLimit={rowLimit} /></div>
+      : <div className={styles.viewBody}><AggregateTable title={activePage === 0 ? copy.data.jobs : activePage === 1 && layout === "compact" ? copy.data.previous : copy.data.education} rows={activePage === 0 ? jobRows : activePage === 1 && layout === "compact" ? previousRows : educationRows} field={activePage === 0 ? "job" : activePage === 1 && layout === "compact" ? "poutcome" : "education"} copy={copy} locale={locale} rowLimit={rowLimit} /></div>;
+  } else if (view === "automation") {
+    const provenance = (
+      <section className={styles.infoCard}>
+        <div className={styles.cardHeading}><h3>{copy.automation.sourceTitle}</h3><a href={source.page} target="_blank" rel="noreferrer">{copy.automation.source}<FaArrowUpRightFromSquare aria-hidden="true" /></a></div>
+        <dl className={styles.sourceDetails}>
+          <div><dt>{copy.automation.sourceRows}</dt><dd>{formatCount(source.records, locale)}</dd></div>
+          <div><dt>{copy.automation.builtAt}</dt><dd>{manifest?.built_at ?? "—"}</dd></div>
+          <div><dt>{copy.automation.license}</dt><dd>{copy.automation.licenseValue}</dd></div>
+        </dl>
+        <HashValue label={copy.automation.archiveHash} value={source.archive_sha256} />
+        <HashValue label={copy.automation.csvHash} value={source.csv_sha256} />
+        <p className={styles.attribution}>{copy.automation.attribution}</p>
+        <div className={styles.downloadLinks}><a href={exports.source} download><FaDownload aria-hidden="true" />{copy.sourceDownload}</a><a href={source.page} target="_blank" rel="noreferrer">UCI dataset<FaArrowUpRightFromSquare aria-hidden="true" /></a></div>
+      </section>
+    );
+    const quality = (
+      <section className={styles.infoCard}>
+        <div className={styles.cardHeading}><h3>{copy.automation.qualityTitle}</h3><span className={styles.qualityBadge}>{copy.status.ready}</span></div>
+        <div className={styles.qualityGrid}><div><span>{copy.automation.duplicates}</span><strong>{formatCount(manifest?.quality?.exact_full_row_duplicates_retained, locale)}</strong></div><div><span>{copy.automation.empty}</span><strong>{formatCount(manifest?.quality?.empty_cells, locale)}</strong></div><div className={styles.unknownQuality}><span>{copy.automation.unknown}</span><strong>{formatCount(Object.values(manifest?.quality?.unknown_by_field ?? {}).reduce((sum, value) => sum + value, 0), locale)}</strong></div></div>
+      </section>
+    );
+    const definitions = <section className={styles.infoCard}><div className={styles.cardHeading}><h3>{copy.automation.definitionsTitle}</h3></div><ul className={styles.definitionList}>{copy.automation.definitions.map((line) => <li key={line}>{line}</li>)}</ul></section>;
+    if (shortViewport) body = activePage < 5 ? <div className={styles.viewBody}><Workflow copy={copy} stepIndex={activePage} /></div> : activePage === 5 ? <div className={styles.viewBody}>{provenance}</div> : activePage === 6 ? <div className={styles.viewBody}>{quality}</div> : <div className={styles.viewBody}>{definitions}</div>;
+    else if (layout === "wide") body = activePage === 0 ? <div className={styles.viewBody}><Workflow copy={copy} /></div> : <div className={`${styles.viewBody} ${styles.automationWide}`}>{provenance}<div className={styles.automationSide}>{quality}{definitions}</div></div>;
+    else if (activePage === 0) body = <div className={styles.viewBody}><Workflow copy={copy} /></div>;
+    else if (activePage === 1) body = <div className={styles.viewBody}>{provenance}</div>;
+    else if (layout === "compact" && activePage === 2) body = <div className={styles.viewBody}>{quality}</div>;
+    else body = <div className={styles.viewBody}>{layout === "compact" ? definitions : <div className={styles.automationMedium}>{quality}{definitions}</div>}</div>;
+  }
 
   return (
-    <section className="relative -mx-6 overflow-hidden py-6 sm:-mx-12 lg:mx-0 lg:py-14">
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,rgba(56,189,248,0.20),transparent_32%),radial-gradient(circle_at_top_right,rgba(139,92,246,0.18),transparent_30%),linear-gradient(180deg,#050816_0%,#0b1020_52%,#060914_100%)]" />
-      <div className="absolute inset-x-0 top-0 -z-10 h-px bg-gradient-to-r from-transparent via-sky-300/30 to-transparent" />
-
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-5 px-4 sm:px-6 lg:gap-8 lg:px-8">
-        <div className="flex flex-col gap-4 rounded-[1.5rem] border border-white/10 bg-white/[0.04] p-4 sm:rounded-[2rem] sm:p-5 shadow-[0_0_60px_rgba(0,0,0,0.24)] backdrop-blur xl:flex-row xl:items-center xl:justify-between xl:p-7">
-          <div className="max-w-3xl">
-            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-              <span className="rounded-full border border-sky-300/20 bg-sky-300/10 px-3 py-1 text-xs font-medium text-sky-100">
-                {dashboard.headerBadges[0]}
-              </span>
-              <span className="rounded-full border border-emerald-300/20 bg-emerald-300/10 px-3 py-1 text-xs font-medium text-emerald-100">
-                {dashboard.headerBadges[1]}
-              </span>
-            </div>
-            <h1 className="mt-4 text-2xl font-bold leading-tight text-white sm:text-3xl md:text-5xl">
-              {dashboard.title}
-            </h1>
-            <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-300 md:text-base">
-              {dashboard.description}
-            </p>
-            <p className="mt-3 text-sm font-medium text-sky-200">
-              {dashboard.subtitle}
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-            <Link href="/" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm font-medium text-white transition hover:border-sky-300/40 hover:text-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/50">
-              <FaArrowLeft size={12} aria-hidden="true" />
-              <span>{dashboard.back}</span>
-            </Link>
-            <div className="rounded-full border border-emerald-400/20 bg-emerald-400/10 px-4 py-2 text-center text-sm font-medium text-emerald-100">
-              {dashboard.snapshot}
-            </div>
-          </div>
+    <main className={styles.dashboard} data-layout={layout} data-short={shortViewport ? "true" : "false"}>
+      <header className={styles.topbar}>
+        <div className={styles.brandBlock}>
+          <span className={styles.brandMark} aria-hidden="true">MA</span>
+          <div className={styles.brandText}><h1><span className={styles.fullTitle}>{copy.title}</span><span className={styles.compactTitle}>{copy.compactTitle}</span></h1><p>{copy.subtitle}</p></div>
+          <span className={styles.datasetBadge}><i />{copy.datasetBadge}</span>
         </div>
-
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5">
-          {dashboardSummary.map((item) => (
-            <article key={item.label} className="rounded-[1.35rem] border border-white/10 bg-[linear-gradient(180deg,rgba(18,26,48,0.95)_0%,rgba(8,12,26,0.98)_100%)] p-4 shadow-[0_0_30px_rgba(0,0,0,0.18)] sm:rounded-[1.75rem] sm:p-5">
-              <p className="text-xs uppercase tracking-[0.24em] text-slate-400">{item.label}</p>
-              <p className="mt-3 text-2xl font-bold text-white sm:mt-4 sm:text-3xl">{item.value}</p>
-              <p className="mt-2 text-sm text-emerald-200">{item.note}</p>
-            </article>
-          ))}
+        <div className={styles.topActions}>
+          <button type="button" className={styles.localeButton} aria-label={copy.localeLabel} onClick={() => setLocale(locale === "vi" ? "en" : "vi")}>{locale === "vi" ? "VI" : "EN"}</button>
+          <a className={styles.downloadButton} href={exports.workbook} download aria-label={copy.download}><FaDownload aria-hidden="true" /><span>{copy.download}</span></a>
+          <Link className={styles.backButton} href="/" aria-label={copy.back}><FaArrowLeft aria-hidden="true" /><span>{copy.back}</span></Link>
         </div>
+      </header>
 
-        <div className="grid gap-6 xl:grid-cols-[1.45fr_0.95fr]">
-          <section className="rounded-[1.5rem] border border-white/10 bg-[linear-gradient(180deg,rgba(18,26,48,0.96)_0%,rgba(8,12,26,0.98)_100%)] p-4 shadow-[0_0_40px_rgba(0,0,0,0.20)] sm:rounded-[2rem] sm:p-5 lg:p-7">
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-              <div>
-                <p className="text-xs uppercase tracking-[0.28em] text-violet-200">{dashboard.trendTitle}</p>
-                <h2 className="mt-3 text-2xl font-semibold text-white">{dashboard.trendSubtitle}</h2>
-                <p className="mt-2 text-sm leading-7 text-slate-300">{dashboard.trendDescription}</p>
-              </div>
-              <div className="flex flex-wrap gap-2">
-                {metricOptions.map((metric) => {
-                  const isActive = metric.key === activeMetric;
+      <section className={`${styles.filterRow} ${shortViewport && !filtersOpen ? styles.filtersCollapsed : ""}`} aria-label={copy.filters.title}>
+        <div className={styles.filterHeading}><span>{copy.filters.title}</span><button type="button" className={styles.filterToggle} aria-expanded={filtersOpen} onClick={() => setFiltersOpen((open) => !open)}>{filtersOpen ? copy.filters.hide : copy.filters.show}</button><button type="button" className={styles.filterReset} onClick={() => { setMonth("all"); setContact("all"); changeUrl({ month: "all", contact: "all", view }); setPage(0); }}>{copy.filters.reset}</button></div>
+        <label><span>{copy.filters.month}</span><select value={month} onChange={(event) => updateFilter("month", event.target.value)}><option value="all">{copy.filters.allMonths}</option>{MONTHS.map((key) => <option value={key} key={key}>{copy.months[key]}</option>)}</select></label>
+        <label><span>{copy.filters.contact}</span><select value={contact} onChange={(event) => updateFilter("contact", event.target.value)}><option value="all">{copy.filters.allContacts}</option>{CONTACTS.map((key) => <option value={key} key={key}>{copy.filters[key]}</option>)}</select></label>
+        <p className={styles.scopeMeta}>{loading ? copy.status.loading : error ? copy.status.error : `${formatCount(totals?.records, locale)} ${copy.chart.records}`}</p>
+      </section>
 
-                  return (
-                    <button
-                      key={metric.key}
-                      type="button"
-                      onClick={() => setActiveMetric(metric.key)}
-                      className={`rounded-full px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/50 ${isActive ? "border border-sky-300/30 bg-sky-300/15 text-sky-100" : "border border-white/10 bg-white/[0.04] text-slate-300 hover:text-white"}`}
-                    >
-                      {metric.label}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
+      <nav className={styles.tabs} aria-label={copy.filters.title}>
+        {VIEWS.map((item) => <button type="button" className={view === item ? styles.activeTab : ""} aria-current={view === item ? "page" : undefined} key={item} onClick={() => selectView(item)}>{copy.tabs[item]}</button>)}
+      </nav>
 
-            <div className="mt-6 rounded-[1.25rem] border border-white/10 bg-[#060b17]/80 p-3 sm:rounded-[1.75rem] sm:p-4 lg:p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
-                <div>
-                  <p className="text-sm font-medium text-white">{metricOptions.find((item) => item.key === activeMetric)?.description}</p>
-                  <p className="mt-1 text-xs text-slate-400">{dashboard.metricUnitNote}</p>
-                </div>
-                <div className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-xs text-slate-300">
-                  {dashboard.interactionMode}
-                </div>
-              </div>
-
-              <div className="mt-5 overflow-hidden sm:mt-6">
-                <svg viewBox="0 0 540 260" className="h-[210px] w-full sm:h-[260px]" role="img" aria-label={dashboard.chartAriaLabel}>
-                  <defs>
-                    <linearGradient id="chart-grid" x1="0" x2="0" y1="0" y2="1">
-                      <stop offset="0%" stopColor="rgba(255,255,255,0.14)" />
-                      <stop offset="100%" stopColor="rgba(255,255,255,0.02)" />
-                    </linearGradient>
-                  </defs>
-                  {[0, 1, 2, 3].map((line) => (
-                    <line key={line} x1="40" y1={58 + line * 50} x2="484" y2={58 + line * 50} stroke="url(#chart-grid)" strokeWidth="1" />
-                  ))}
-                  {metricData.rows.map((row, index) => (
-                    <g key={row.label}>
-                      <line x1={40 + index * 74} y1="40" x2={40 + index * 74} y2="210" stroke="rgba(255,255,255,0.04)" strokeWidth="1" />
-                      <text x={40 + index * 74} y="236" textAnchor="middle" fill="#94a3b8" fontSize="12">
-                        {row.label}
-                      </text>
-                    </g>
-                  ))}
-                  {chartData.map((series) => {
-                    const isActive = series.key === activeChannel;
-
-                    return (
-                      <g key={series.key} opacity={isActive ? 1 : 0.38}>
-                        <path d={series.path} fill="none" stroke={series.color} strokeWidth={isActive ? 4 : 3} strokeLinecap="round" />
-                        {series.values.map((value, index) => {
-                          const x = 40 + index * 74;
-                          const maxValue = Math.max(...metricData.rows.flatMap((row) => chartChannels.map((channel) => row[channel])));
-                          const y = 208 - (value / maxValue) * 150;
-
-                          return (
-                            <circle key={`${series.key}-${metricData.rows[index].label}`} cx={x} cy={y} r={index === series.values.length - 1 && isActive ? 7 : 5} fill={series.color} stroke="#020617" strokeWidth="3" />
-                          );
-                        })}
-                      </g>
-                    );
-                  })}
-                </svg>
-              </div>
-
-              <div className="mt-4 flex flex-wrap gap-3">
-                {chartData.map((series) => {
-                  const isActive = series.key === activeChannel;
-
-                  return (
-                    <button
-                      key={series.key}
-                      type="button"
-                      onClick={() => setActiveChannel(series.key)}
-                      className={`inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/50 ${isActive ? "border-white/20 bg-white/[0.08] text-white" : "border-white/10 bg-white/[0.03] text-slate-300"}`}
-                    >
-                      <span className="h-2.5 w-2.5 rounded-full" style={{ backgroundColor: series.color }} />
-                      <span>{series.label}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              <div className="mt-4 rounded-[1.5rem] border border-white/10 bg-white/[0.04] p-4">
-                <div className="flex items-center gap-2 text-sm text-slate-300">
-                  <FaChartLine className="text-sky-300" aria-hidden="true" />
-                  <span>{dashboard.activeChannelLabel} <strong className="text-white">{activeChannelLabel}</strong></span>
-                </div>
-                <p className="mt-2 text-sm leading-7 text-slate-300">
-                  {dashboard.finalValueLabel} <span className="font-semibold text-white">{formatMetricValue(activeMetric, activeValue, locale)}</span>. {dashboard.finalValueHelp}
-                </p>
-              </div>
-            </div>
-          </section>
-
-          <section className="rounded-[1.5rem] border border-white/10 bg-[linear-gradient(180deg,rgba(18,26,48,0.96)_0%,rgba(8,12,26,0.98)_100%)] p-4 shadow-[0_0_40px_rgba(0,0,0,0.20)] sm:rounded-[2rem] sm:p-5 lg:p-7">
-            <p className="text-xs uppercase tracking-[0.28em] text-violet-200">{dashboard.budgetTitle}</p>
-            <h2 className="mt-3 text-2xl font-semibold text-white">{dashboard.budgetSubtitle}</h2>
-            <p className="mt-2 text-sm leading-7 text-slate-300">{dashboard.budgetDescription}</p>
-
-            <div className="mt-6 flex flex-col items-center gap-6 rounded-[1.25rem] border border-white/10 bg-[#060b17]/80 p-4 sm:rounded-[1.75rem] sm:p-5">
-              <div className="relative flex h-44 w-44 items-center justify-center">
-                <svg viewBox="0 0 160 160" className="h-44 w-44 -rotate-90">
-                  <circle cx="80" cy="80" r="64" fill="none" stroke="rgba(255,255,255,0.08)" strokeWidth="18" />
-                  {donutSegments.map((segment) => (
-                    <circle
-                      key={segment.name}
-                      cx="80"
-                      cy="80"
-                      r={segment.radius}
-                      fill="none"
-                      stroke={segment.color}
-                      strokeWidth="18"
-                      strokeDasharray={segment.dashArray}
-                      strokeDashoffset={segment.dashOffset}
-                      strokeLinecap="round"
-                    />
-                  ))}
-                </svg>
-                <div className="absolute text-center">
-                  <p className="text-xs uppercase tracking-[0.24em] text-slate-400">{dashboard.budgetMixLabel}</p>
-                  <p className="mt-2 text-3xl font-bold text-white">100%</p>
-                  <p className="mt-1 text-xs text-slate-400">{dashboard.mediaMixLabel}</p>
-                </div>
-              </div>
-
-              <div className="w-full space-y-3">
-                {budgetMix.map((item) => (
-                  <div key={item.name} className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3">
-                    <div className="flex items-center gap-3">
-                      <span className="h-3 w-3 rounded-full" style={{ backgroundColor: item.color }} />
-                      <div>
-                        <p className="text-sm font-medium text-white">{item.name}</p>
-                        <p className="text-xs text-slate-400">{item.amount}</p>
-                      </div>
-                    </div>
-                    <span className="text-sm font-semibold text-sky-100">{item.share}%</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
+      <section className={styles.reportRegion} ref={reportRegionRef} aria-live="polite">
+        <div className={styles.reportPanel} onKeyDown={(event) => {
+          if (event.target.closest("button, a, select, input, textarea")) return;
+          if (event.key === "ArrowRight" && activePage + 1 < pageCount) setPage(activePage + 1);
+          if (event.key === "ArrowLeft" && activePage > 0) setPage(activePage - 1);
+        }}>
+          <ReportHeading eyebrow={`${copy.datasetBadge} · ${copy.tabs[view]}`} title={selectedViewCopy.title} description={selectedViewCopy.description} />
+          {body}
+          <Pager page={activePage} pageCount={pageCount} copy={copy} setPage={setPage} view={view} />
         </div>
+      </section>
 
-        <section className="rounded-[1.5rem] border border-white/10 bg-[linear-gradient(180deg,rgba(18,26,48,0.96)_0%,rgba(8,12,26,0.98)_100%)] p-4 shadow-[0_0_40px_rgba(0,0,0,0.20)] sm:rounded-[2rem] sm:p-5 lg:p-7">
-          <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-            <div>
-              <p className="text-xs uppercase tracking-[0.28em] text-violet-200">{dashboard.comparisonTitle}</p>
-              <h2 className="mt-3 text-2xl font-semibold text-white">{dashboard.comparisonSubtitle}</h2>
-              <p className="mt-2 text-sm leading-7 text-slate-300">{dashboard.comparisonDescription}</p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {comparisonOptions.map((metric) => {
-                const isActive = metric.key === activeComparisonMetric;
-
-                return (
-                  <button
-                    key={metric.key}
-                    type="button"
-                    onClick={() => setActiveComparisonMetric(metric.key)}
-                    className={`rounded-full px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/50 ${isActive ? "border border-sky-300/30 bg-sky-300/15 text-sky-100" : "border border-white/10 bg-white/[0.04] text-slate-300 hover:text-white"}`}
-                  >
-                    {metric.label}
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          <div className="mt-6 grid gap-4 xl:grid-cols-3">
-            {channelComparison.map((item) => {
-              const isActive = item.name === activeComparisonChannel;
-              const displayValue = item[activeComparisonMetric];
-              const maxValue = comparisonMaxValue || 1;
-              const widthPercent = Math.max(10, Math.round((displayValue / maxValue) * 100));
-
-              return (
-                <button key={item.name} type="button" onClick={() => setActiveComparisonChannel(item.name)} className={`rounded-[1.25rem] border p-4 text-left transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-400/50 sm:rounded-[1.75rem] sm:p-5 ${isActive ? "border-white/20 bg-white/[0.08]" : "border-white/10 bg-white/[0.04] hover:bg-white/[0.06]"}`}>
-                  <div className="flex items-center justify-between gap-3">
-                    <h3 className="text-lg font-semibold text-white">{item.name}</h3>
-                    <span className="h-3 w-3 rounded-full" style={{ backgroundColor: item.color }} />
-                  </div>
-                  <div className="mt-4 h-3 rounded-full bg-white/5">
-                    <div className="h-full rounded-full transition-all duration-300" style={{ width: `${widthPercent}%`, backgroundColor: item.color }} />
-                  </div>
-                  <p className="mt-4 break-words text-xl font-bold text-white sm:text-2xl">
-                    {formatComparisonValue(activeComparisonMetric, displayValue, locale)}
-                  </p>
-                  <p className="mt-2 text-sm leading-7 text-slate-300">
-                    {comparisonOptions.find((metric) => metric.key === activeComparisonMetric)?.label}
-                  </p>
-                </button>
-              );
-            })}
-          </div>
-
-          <div className="mt-6 rounded-[1.5rem] border border-white/10 bg-white/[0.04] p-4">
-            <p className="text-sm text-slate-300">
-              {dashboard.activeChannelLabel} <strong className="text-white">{activeComparisonChannel}</strong>
-            </p>
-            <p className="mt-2 text-sm leading-7 text-slate-300">
-              {dashboard.currentValueLabel} <span className="font-semibold text-white">{formatComparisonValue(activeComparisonMetric, activeComparisonData[activeComparisonMetric], locale)}</span>
-            </p>
-          </div>
-        </section>
-
-        <section className="grid gap-5 lg:grid-cols-2">
-          <div className="flex h-full flex-col rounded-[1.5rem] border border-white/10 bg-[linear-gradient(180deg,rgba(18,26,48,0.96)_0%,rgba(8,12,26,0.98)_100%)] p-4 shadow-[0_0_40px_rgba(0,0,0,0.20)] sm:rounded-[2rem] sm:p-5 lg:p-7">
-            <p className="text-xs uppercase tracking-[0.28em] text-violet-200">{dashboard.commentaryTitle}</p>
-            <h2 className="mt-3 text-2xl font-semibold text-white">{dashboard.commentarySubtitle}</h2>
-            <p className="mt-4 text-sm leading-7 text-slate-300">{dashboard.commentaryDescription}</p>
-
-            <div className="mt-6 grid flex-1 gap-4">
-              {insights.map((item) => (
-                <article key={item.title} className="rounded-[1.5rem] border border-white/10 bg-white/[0.04] p-4">
-                  <h3 className="text-lg font-semibold text-white">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-7 text-slate-300">{item.description}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex h-full flex-col rounded-[1.5rem] border border-white/10 bg-[linear-gradient(180deg,rgba(18,26,48,0.96)_0%,rgba(8,12,26,0.98)_100%)] p-4 shadow-[0_0_40px_rgba(0,0,0,0.20)] sm:rounded-[2rem] sm:p-5 lg:p-7">
-            <p className="text-xs uppercase tracking-[0.28em] text-violet-200">{dashboard.actionsTitle}</p>
-            <h2 className="mt-3 text-2xl font-semibold text-white">{dashboard.actionsSubtitle}</h2>
-            <p className="mt-4 text-sm leading-7 text-slate-300">{dashboard.actionsDescription}</p>
-
-            <div className="mt-6 grid flex-1 gap-4">
-              {nextActions.map((item, index) => (
-                <div key={item} className="flex gap-4 rounded-[1.5rem] border border-white/10 bg-white/[0.04] p-4">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-sky-300/20 bg-sky-300/10 text-sm font-semibold text-sky-100">
-                    0{index + 1}
-                  </div>
-                  <p className="text-sm leading-7 text-slate-300">{item}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      </div>
-    </section>
+      <footer className={styles.footer}>
+        <span><i />{copy.footer}</span>
+        <span>{manifest?.built_at ? `${locale === "vi" ? "Cập nhật" : "Built"} ${manifest.built_at}` : ""}</span>
+      </footer>
+    </main>
   );
 }
 
