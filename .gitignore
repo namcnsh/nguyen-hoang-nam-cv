@@ -43,6 +43,7 @@ next-env.d.ts
 
 # Local source exports for the feng shui case study
 /D*case study cho website portfolio/
+/data seo/
 
 # superpowers helper files
 .superpowers/
