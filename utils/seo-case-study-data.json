@@ -1,0 +1,230 @@
+{
+  "devices": [
+    {
+      "baselineActiveUsers": 56513,
+      "id": "mobile",
+      "projectActiveUsers": 77335
+    },
+    {
+      "baselineActiveUsers": 18560,
+      "id": "desktop",
+      "projectActiveUsers": 12348
+    },
+    {
+      "baselineActiveUsers": 950,
+      "id": "tablet",
+      "projectActiveUsers": 453
+    },
+    {
+      "baselineActiveUsers": null,
+      "id": "smart tv",
+      "projectActiveUsers": 1
+    }
+  ],
+  "events": {
+    "formStartEvents": 181,
+    "formStartUsers": 127,
+    "formSubmitEventRowPresent": false,
+    "generateLeadEventRowPresent": false,
+    "purchaseEventRowPresent": false
+  },
+  "landingPageGroups": [
+    {
+      "baselineRows": 79,
+      "baselineSessions": 63873,
+      "baselineShare": 0.7821247520387922,
+      "change": {
+        "absoluteChange": 27319,
+        "after": 91192,
+        "before": 63873,
+        "percentChange": 42.77081082773629
+      },
+      "id": "forecast-content",
+      "projectRows": 27,
+      "projectSessions": 91192,
+      "projectShare": 0.8627028049761127
+    },
+    {
+      "baselineRows": 240,
+      "baselineSessions": 11342,
+      "baselineShare": 0.13888276638992972,
+      "change": {
+        "absoluteChange": -9559,
+        "after": 1783,
+        "before": 11342,
+        "percentChange": -84.27966848880268
+      },
+      "id": "gold-gifts",
+      "projectRows": 240,
+      "projectSessions": 1783,
+      "projectShare": 0.016867697838323637
+    },
+    {
+      "baselineRows": 1,
+      "baselineSessions": 1626,
+      "baselineShare": 0.019910366615237676,
+      "change": {
+        "absoluteChange": 684,
+        "after": 2310,
+        "before": 1626,
+        "percentChange": 42.066420664206646
+      },
+      "id": "unassigned",
+      "projectRows": 1,
+      "projectSessions": 2310,
+      "projectShare": 0.02185327089541649
+    },
+    {
+      "baselineRows": 181,
+      "baselineSessions": 4825,
+      "baselineShare": 0.05908211495604046,
+      "change": {
+        "absoluteChange": 5595,
+        "after": 10420,
+        "before": 4825,
+        "percentChange": 115.95854922279794
+      },
+      "id": "other",
+      "projectRows": 210,
+      "projectSessions": 10420,
+      "projectShare": 0.0985762262901471
+    }
+  ],
+  "landingPageReportTotals": {
+    "baselineRows": 501,
+    "baselineSessions": 81666,
+    "projectRows": 478,
+    "projectSessions": 105705
+  },
+  "lineage": {
+    "devices": "Organic-filtered technology reports; values are active users and are not added to session totals.",
+    "events": "Organic-filtered event-name export; form_start is not a form submission or a confirmed lead.",
+    "headline": "Organic Search row from full-period session-channel exports.",
+    "landingPages": "Organic-filtered landing-page exports; group shares use each export's listed-session sum as denominator.",
+    "monthly": "Organic Search row from separate monthly session-channel exports.",
+    "searchConsole": "GA4-linked Google organic query and landing-page reports; query and page totals are kept as separate report scopes."
+  },
+  "meta": {
+    "baselinePeriod": "2025-03-01/2025-07-31",
+    "coverageVerifiedDaily": false,
+    "projectPeriod": "2025-08-01/2025-12-31",
+    "sourceCount": 13,
+    "sourceDescription": "Anonymized aggregates from local GA4 exports; raw dimensions and property identifiers are not included.",
+    "timezone": null
+  },
+  "monthly": [
+    {
+      "averageEngagementSeconds": 71.68744271310725,
+      "engagedSessions": 5225,
+      "engagementRate": 0.39909868622059275,
+      "month": "2025-08",
+      "sessions": 13092
+    },
+    {
+      "averageEngagementSeconds": 69.38892120742034,
+      "engagedSessions": 6272,
+      "engagementRate": 0.40540365845775966,
+      "month": "2025-09",
+      "sessions": 15471
+    },
+    {
+      "averageEngagementSeconds": 70.92313202556755,
+      "engagedSessions": 7303,
+      "engagementRate": 0.40241348908970687,
+      "month": "2025-10",
+      "sessions": 18148
+    },
+    {
+      "averageEngagementSeconds": 68.06070690842323,
+      "engagedSessions": 10337,
+      "engagementRate": 0.395417336087522,
+      "month": "2025-11",
+      "sessions": 26142
+    },
+    {
+      "averageEngagementSeconds": 65.33840292404906,
+      "engagedSessions": 11998,
+      "engagementRate": 0.37163920208152645,
+      "month": "2025-12",
+      "sessions": 32284
+    }
+  ],
+  "organic": {
+    "averageEngagementSeconds": {
+      "absoluteChange": -2.9156844987372352,
+      "after": 68.78991089971193,
+      "before": 71.70559539844916,
+      "percentChange": -4.066188255652215
+    },
+    "engagedSessions": {
+      "absoluteChange": -820,
+      "after": 41057,
+      "before": 41877,
+      "percentChange": -1.9581154332927384
+    },
+    "engagementRate": {
+      "absoluteChange": -0.11524153604987386,
+      "after": 0.39293131334398834,
+      "before": 0.5081728493938622,
+      "percentChange": -22.677625573135504,
+      "percentagePointChange": -11.524153604987387
+    },
+    "sessions": {
+      "absoluteChange": 22082,
+      "after": 104489,
+      "before": 82407,
+      "percentChange": 26.796267307388938
+    }
+  },
+  "searchConsole": {
+    "queries": {
+      "averagePosition": 6.4265236439353535,
+      "clicks": 42498,
+      "ctr": 0.049491206454422856,
+      "impressions": 858698,
+      "queryRows": 12801
+    },
+    "queryGroups": [
+      {
+        "averagePosition": 12.739990352146647,
+        "clicks": 11,
+        "ctr": 0.0006632899179932465,
+        "id": "gift-intent",
+        "impressions": 16584,
+        "queryRows": 96
+      },
+      {
+        "averagePosition": 8.945515351760818,
+        "clicks": 22,
+        "ctr": 0.0001772906761221694,
+        "id": "gold-art",
+        "impressions": 124090,
+        "queryRows": 84
+      },
+      {
+        "averagePosition": 10.385637928640843,
+        "clicks": 10,
+        "ctr": 0.0003470776065528252,
+        "id": "gold-figures",
+        "impressions": 28812,
+        "queryRows": 14
+      },
+      {
+        "averagePosition": 8.548901459255616,
+        "clicks": 33,
+        "ctr": 0.0006763403836694541,
+        "id": "gold-plated",
+        "impressions": 48792,
+        "queryRows": 129
+      },
+      {
+        "averagePosition": 5.435128509415696,
+        "clicks": 42422,
+        "ctr": 0.06624090440648324,
+        "id": "other",
+        "impressions": 640420,
+        "queryRows": 12478
+      }
+    ]
+  }
+}

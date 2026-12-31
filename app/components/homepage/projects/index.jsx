@@ -46,8 +46,8 @@ const panelCopy = {
         ["Nội dung", "Phân tích content gap"],
         ["Theo dõi", "Organic · keyword · lead"],
       ],
-      panelFoot: "Case study ẩn danh · website giáo dục",
-      secondaryLabel: "Xem chiến lược",
+      panelFoot: "Website quà tặng mạ vàng · 01/08–31/12/2025",
+      secondaryLabel: "Công việc tôi thực hiện",
       secondaryHref: "/seo-growth#strategy",
     },
     4: {
@@ -106,8 +106,8 @@ const panelCopy = {
         ["Content", "Content gap analysis"],
         ["Tracking", "Organic · keywords · leads"],
       ],
-      panelFoot: "Anonymized case study · education website",
-      secondaryLabel: "View strategy",
+      panelFoot: "Gold-plated gift website · Aug 1–Dec 31, 2025",
+      secondaryLabel: "Work I carried out",
       secondaryHref: "/seo-growth#strategy",
     },
     4: {

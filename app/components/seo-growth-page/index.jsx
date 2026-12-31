@@ -1,220 +1,241 @@
 "use client";
 
 import Link from "next/link";
-import { useMemo, useState } from "react";
-import { FaArrowLeft, FaChartLine, FaCheckCircle, FaSearch } from "react-icons/fa";
+import { FaArrowLeft, FaArrowRight, FaSearch } from "react-icons/fa";
+import seoData from "../../../utils/seo-case-study-data.json";
 import { useI18n } from "../i18n-provider";
 import FullPageShell from "../full-page-shell";
+import styles from "./seo-growth-page.module.scss";
 
-function buildPath(values, maxValue) {
-  return values
-    .map((value, index) => {
-      const x = 42 + index * 132;
-      const y = 208 - (value / maxValue) * 150;
-      return `${index === 0 ? "M" : "L"}${x} ${y}`;
-    })
-    .join(" ");
+const monthShort = {
+  vi: ["Thg 8", "Thg 9", "Thg 10", "Thg 11", "Thg 12"],
+  en: ["Aug", "Sep", "Oct", "Nov", "Dec"],
+};
+
+function formatNumber(value, locale, maximumFractionDigits = 0) {
+  if (value === null || value === undefined) return "—";
+  return new Intl.NumberFormat(locale === "en" ? "en-US" : "vi-VN", { maximumFractionDigits }).format(value);
 }
 
-function formatNumber(value, locale) {
-  return new Intl.NumberFormat(locale === "en" ? "en-US" : "vi-VN").format(value);
+function formatPercent(value, locale, maximumFractionDigits = 2) {
+  return new Intl.NumberFormat(locale === "en" ? "en-US" : "vi-VN", {
+    style: "percent",
+    maximumFractionDigits,
+    minimumFractionDigits: maximumFractionDigits,
+  }).format(value);
+}
+
+function formatChange(value, locale) {
+  const sign = value > 0 ? "+" : value < 0 ? "−" : "";
+  return `${sign}${formatNumber(Math.abs(value), locale, 2)}%`;
+}
+
+function trendChartPath(rows) {
+  const values = rows.map((row) => row.sessions);
+  const max = Math.max(...values) * 1.12;
+  const points = values.map((value, index) => ({
+    x: 64 + (index * 672) / Math.max(1, values.length - 1),
+    y: 222 - (value / max) * 168,
+    value,
+  }));
+  return { points, path: points.map((point, index) => `${index ? "L" : "M"}${point.x} ${point.y}`).join(" ") };
+}
+
+function MetricCard({ label, value, change, detail, tone = "neutral" }) {
+  return (
+    <article className={`${styles.metricCard} ${styles[tone]}`}>
+      <p className={styles.metricLabel}>{label}</p>
+      <p className={styles.metricValue}>{value}</p>
+      {change ? <p className={styles.metricChange}>{change}</p> : null}
+      {detail ? <p className={styles.metricDetail}>{detail}</p> : null}
+    </article>
+  );
+}
+
+function PageHeading({ eyebrow, title, description }) {
+  return (
+    <header className={styles.pageHeading}>
+      <p className={styles.eyebrow}>{eyebrow}</p>
+      <h2>{title}</h2>
+      {description ? <p className={styles.lede}>{description}</p> : null}
+    </header>
+  );
 }
 
 function SeoGrowthPageContent() {
   const { dictionary, locale } = useI18n();
-  const seoGrowth = dictionary.seoGrowth;
-  const [activeMetric, setActiveMetric] = useState("clicks");
-  const metricLabels = seoGrowth.metricLabels;
+  const copy = dictionary.seoGrowth;
+  const numberLocale = locale === "en" ? "en-US" : "vi-VN";
+  const organic = seoData.organic.sessions;
+  const august = seoData.monthly[0];
+  const december = seoData.monthly.at(-1);
+  const monthlyChange = ((december.sessions - august.sessions) / august.sessions) * 100;
+  const trend = trendChartPath(seoData.monthly);
+  const mobile = seoData.devices.find((item) => item.id === "mobile");
+  const mobileChange = ((mobile.projectActiveUsers - mobile.baselineActiveUsers) / mobile.baselineActiveUsers) * 100;
+  const queryReport = seoData.searchConsole.queries;
+  const forecast = seoData.landingPageGroups.find((item) => item.id === "forecast-content");
+  const landingMax = Math.max(forecast.baselineSessions, forecast.projectSessions);
 
-  const chartData = useMemo(() => {
-    const values = seoGrowth.trendRows.map((row) => row[activeMetric]);
-    const maxValue = Math.max(...values);
-
-    return {
-      values,
-      maxValue,
-      path: buildPath(values, maxValue),
-    };
-  }, [activeMetric, seoGrowth.trendRows]);
-
-  return (
-    <FullPageShell className="fp-seo-growth" sections={[
-      { id: "overview", label: seoGrowth.title, tone: "dark", content: <div className="dashboard-slide"><div className="dashboard-slide-inner">
-        <div className="rounded-[1.5rem] border border-white/10 bg-white/[0.04] p-5 shadow-[0_0_60px_rgba(0,0,0,0.24)] backdrop-blur sm:rounded-[2rem] lg:p-8">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-            <div className="max-w-3xl">
-              <div className="flex flex-wrap gap-3">
-                {seoGrowth.headerBadges.map((badge) => (
-                  <span key={badge} className="rounded-full border border-emerald-300/20 bg-emerald-300/10 px-3 py-1 text-xs font-medium text-emerald-100">
-                    {badge}
-                  </span>
-                ))}
-              </div>
-              <h1 className="mt-4 text-3xl font-bold leading-tight text-white md:text-5xl">{seoGrowth.title}</h1>
-              <p className="mt-4 max-w-2xl text-sm leading-7 text-slate-300 md:text-base">{seoGrowth.description}</p>
-              <p className="mt-3 text-sm font-medium text-emerald-200">{seoGrowth.snapshot}</p>
+  const sections = [
+    {
+      id: "overview", label: copy.sections.overview, tone: "dark",
+      content: (
+        <main className={styles.slide}>
+          <div className={styles.slideInner}>
+            <div className={styles.heroTopline}>
+              <p className={styles.eyebrow}>{copy.eyebrow}</p>
+              <Link href="/" className={styles.backLink}><FaArrowLeft aria-hidden="true" />{copy.back}</Link>
             </div>
-            <Link href="/" className="inline-flex items-center justify-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-4 py-2 text-sm font-medium text-white transition hover:border-emerald-300/40 hover:text-emerald-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50">
-              <FaArrowLeft size={12} aria-hidden="true" />
-              <span>{seoGrowth.back}</span>
-            </Link>
+            <div className={styles.heroCopy}>
+              <p className={styles.period}>{copy.period}</p>
+              <h1>{copy.title}</h1>
+              <p className={styles.lede}>{copy.description}</p>
+            </div>
+            <div className={styles.metricGrid} aria-label={copy.sections.overview}>
+              <MetricCard label={copy.labels.sessions} value={formatNumber(organic.after, numberLocale)} change={formatChange(organic.percentChange, numberLocale)} detail={`${formatNumber(organic.before, numberLocale)} → ${formatNumber(organic.after, numberLocale)} · ${copy.labels.periodComparison}`} tone="pink" />
+              <MetricCard label={copy.labels.monthSessions} value={formatNumber(december.sessions, numberLocale)} change={formatChange(monthlyChange, numberLocale)} detail={`${formatNumber(august.sessions, numberLocale)} → ${formatNumber(december.sessions, numberLocale)} · ${copy.labels.monthComparison}`} tone="blue" />
+              <MetricCard label={copy.labels.clicks} value={formatNumber(queryReport.clicks, numberLocale)} detail={copy.labels.searchConsolePeriod} tone="amber" />
+              <MetricCard label={copy.labels.impressions} value={formatNumber(queryReport.impressions, numberLocale)} detail={`${copy.labels.ctr}: ${formatPercent(queryReport.ctr, numberLocale)}`} tone="mint" />
+            </div>
+            <div className={styles.periodStrip}>
+              <span><strong>{copy.labels.baselineWindow}</strong>{copy.baselinePeriod}</span>
+              <span><strong>{copy.labels.projectWindow}</strong>{copy.period}</span>
+            </div>
           </div>
-        </div>
-
-        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-5" aria-labelledby="seo-kpi-title">
-          <h2 id="seo-kpi-title" className="sr-only">{seoGrowth.sections.kpi}</h2>
-          {seoGrowth.kpis.map((item) => (
-            <article key={item.label} className="rounded-[1.35rem] border border-white/10 bg-[linear-gradient(180deg,rgba(18,32,42,0.95)_0%,rgba(8,14,26,0.98)_100%)] p-4 shadow-[0_0_30px_rgba(0,0,0,0.18)] sm:rounded-[1.75rem] sm:p-5">
-              <p className="text-xs uppercase tracking-[0.24em] text-slate-400">{item.label}</p>
-              <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-                <div>
-                  <p className="text-slate-500">{seoGrowth.beforeLabel}</p>
-                  <p className="mt-1 text-xl font-semibold text-slate-200">{item.before}</p>
-                </div>
-                <div>
-                  <p className="text-slate-500">{seoGrowth.afterLabel}</p>
-                  <p className="mt-1 text-xl font-semibold text-white">{item.after}</p>
-                </div>
+        </main>
+      ),
+    },
+    {
+      id: "trend", label: copy.sections.trend, tone: "light",
+      content: (
+        <main className={styles.slide}>
+          <div className={styles.slideInner}>
+            <PageHeading eyebrow="01 / ORGANIC SEARCH" title={copy.sections.trend} description={copy.trendNote} />
+            <section className={styles.chartPanel} aria-labelledby="seo-trend-heading">
+              <div className={styles.panelTopline}><h3 id="seo-trend-heading">{copy.labels.sessions}</h3><span>{copy.period}</span></div>
+              <div className={styles.chartWrap}>
+                <svg className={styles.trendChart} viewBox="0 0 800 280" role="img" aria-labelledby="seo-trend-chart-title seo-trend-chart-desc">
+                  <title id="seo-trend-chart-title">{copy.labels.sessions} · {copy.period}</title>
+                  <desc id="seo-trend-chart-desc">{copy.trendNote}</desc>
+                  {[0, 1, 2, 3].map((line) => <line key={line} x1="45" x2="755" y1={46 + line * 56} y2={46 + line * 56} className={styles.gridLine} />)}
+                  <path d={trend.path} className={styles.trendPath} />
+                  {trend.points.map((point, index) => (
+                    <g key={seoData.monthly[index].month}>
+                      <circle cx={point.x} cy={point.y} r="6" className={styles.trendPoint}><title>{`${monthShort[locale][index]}: ${formatNumber(point.value, numberLocale)}`}</title></circle>
+                      <text x={point.x} y="254" textAnchor="middle" className={styles.axisLabel}>{monthShort[locale][index]}</text>
+                    </g>
+                  ))}
+                </svg>
               </div>
-              <p className="mt-3 text-sm font-semibold text-emerald-200">{item.change}</p>
-            </article>
-          ))}
-        </section>
-      </div></div> },
-      { id: "trend", label: seoGrowth.sections.trend, tone: "light", content: <div className="dashboard-slide"><div className="dashboard-slide-inner">
-          <section className="rounded-[1.5rem] border border-white/10 bg-[linear-gradient(180deg,rgba(18,32,42,0.96)_0%,rgba(8,14,26,0.98)_100%)] p-5 shadow-[0_0_40px_rgba(0,0,0,0.20)] sm:rounded-[2rem] lg:p-7" aria-labelledby="seo-trend-title">
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
-              <div>
-                <h2 id="seo-trend-title" className="text-xs uppercase tracking-[0.28em] text-emerald-200">{seoGrowth.sections.trend}</h2>
-                <p className="mt-3 text-2xl font-semibold text-white">{metricLabels[activeMetric]}</p>
+              <div className={styles.tableScroll}>
+                <table className={styles.dataTable}>
+                  <caption>{`${copy.sections.trend} — ${copy.labels.sessions}`}</caption>
+                  <thead><tr><th scope="col">{copy.labels.month}</th><th scope="col">{copy.labels.sessions}</th></tr></thead>
+                  <tbody>{seoData.monthly.map((row, index) => <tr key={row.month}><th scope="row">{monthShort[locale][index]}</th><td>{formatNumber(row.sessions, numberLocale)}</td></tr>)}</tbody>
+                </table>
               </div>
-              <div className="flex flex-wrap gap-2">
-                {Object.keys(metricLabels).map((metricKey) => (
-                  <button
-                    key={metricKey}
-                    type="button"
-                    aria-pressed={activeMetric === metricKey}
-                    onClick={() => setActiveMetric(metricKey)}
-                    className={`rounded-full px-4 py-2 text-sm font-medium transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400/50 ${activeMetric === metricKey ? "border border-emerald-300/30 bg-emerald-300/15 text-emerald-100" : "border border-white/10 bg-white/[0.04] text-slate-300 hover:text-white"}`}
-                  >
-                    {metricLabels[metricKey]}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="mt-6 rounded-[1.25rem] border border-white/10 bg-[#061015]/80 p-4 sm:rounded-[1.75rem]">
-              <svg viewBox="0 0 480 260" className="h-[230px] w-full sm:h-[260px]" role="img" aria-label={seoGrowth.sections.trend}>
-                {[0, 1, 2, 3].map((line) => (
-                  <line key={line} x1="42" y1={58 + line * 50} x2="438" y2={58 + line * 50} stroke="rgba(255,255,255,0.08)" strokeWidth="1" />
-                ))}
-                {seoGrowth.trendRows.map((row, index) => (
-                  <g key={row.label}>
-                    <line x1={42 + index * 132} y1="40" x2={42 + index * 132} y2="210" stroke="rgba(255,255,255,0.04)" strokeWidth="1" />
-                    <text x={42 + index * 132} y="238" textAnchor="middle" fill="#94a3b8" fontSize="12">{row.label}</text>
-                  </g>
-                ))}
-                <path d={chartData.path} fill="none" stroke="#34d399" strokeWidth="4" strokeLinecap="round" />
-                {chartData.values.map((value, index) => {
-                  const x = 42 + index * 132;
-                  const y = 208 - (value / chartData.maxValue) * 150;
-
-                  return <circle key={`${activeMetric}-${index}`} cx={x} cy={y} r="6" fill="#34d399" stroke="#020617" strokeWidth="3" />;
-                })}
-              </svg>
-              <div className="mt-4 grid gap-3 sm:grid-cols-4">
-                {seoGrowth.trendRows.map((row) => (
-                  <div key={row.label} className="rounded-2xl border border-white/10 bg-white/[0.04] p-3">
-                    <p className="text-xs text-slate-400">{row.label}</p>
-                    <p className="mt-1 text-sm font-semibold text-white">{formatNumber(row[activeMetric], locale)}</p>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </section>
-      </div></div> },
-      { id: "strategy", label: seoGrowth.sections.strategy, tone: "dark", content: <div className="dashboard-slide"><div className="dashboard-slide-inner">
-          <section className="rounded-[1.5rem] border border-white/10 bg-[linear-gradient(180deg,rgba(18,32,42,0.96)_0%,rgba(8,14,26,0.98)_100%)] p-5 shadow-[0_0_40px_rgba(0,0,0,0.20)] sm:rounded-[2rem] lg:p-7" aria-labelledby="seo-strategy-title">
-            <h2 id="seo-strategy-title" className="text-xs uppercase tracking-[0.28em] text-emerald-200">{seoGrowth.sections.strategy}</h2>
-            <div className="mt-5 grid gap-4">
-              {seoGrowth.strategies.map((item) => (
-                <article key={item.title} className="rounded-[1.25rem] border border-white/10 bg-white/[0.04] p-4">
-                  <div className="flex items-start gap-3">
-                    <FaSearch className="mt-1 shrink-0 text-emerald-300" aria-hidden="true" />
-                    <div>
-                      <h3 className="text-base font-semibold text-white">{item.title}</h3>
-                      <p className="mt-2 text-sm leading-7 text-slate-300">{item.description}</p>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </section>
-      </div></div> },
-      { id: "health", label: seoGrowth.sections.health, tone: "light", content: <div className="dashboard-slide"><div className="dashboard-slide-inner">
-          <section className="rounded-[1.5rem] border border-white/10 bg-[linear-gradient(180deg,rgba(18,32,42,0.96)_0%,rgba(8,14,26,0.98)_100%)] p-5 shadow-[0_0_40px_rgba(0,0,0,0.20)] sm:rounded-[2rem] lg:p-7" aria-labelledby="seo-health-title">
-            <h2 id="seo-health-title" className="text-xs uppercase tracking-[0.28em] text-emerald-200">{seoGrowth.sections.health}</h2>
-            <div className="mt-5 space-y-4">
-              {seoGrowth.technicalHealth.map((item) => (
-                <article key={item.label} className="rounded-[1.25rem] border border-white/10 bg-white/[0.04] p-4">
-                  <p className="text-sm text-slate-400">{item.label}</p>
-                  <p className="mt-2 text-xl font-semibold text-white">{item.value}</p>
-                  <p className="mt-2 text-sm leading-6 text-slate-300">{item.note}</p>
-                </article>
-              ))}
-            </div>
-          </section>
-      </div></div> },
-      { id: "keywords", label: seoGrowth.sections.keywords, tone: "dark", content: <div className="dashboard-slide"><div className="dashboard-slide-inner">
-          <section className="rounded-[1.5rem] border border-white/10 bg-[linear-gradient(180deg,rgba(18,32,42,0.96)_0%,rgba(8,14,26,0.98)_100%)] p-5 shadow-[0_0_40px_rgba(0,0,0,0.20)] sm:rounded-[2rem] lg:p-7" aria-labelledby="seo-keywords-title">
-            <h2 id="seo-keywords-title" className="text-xs uppercase tracking-[0.28em] text-emerald-200">{seoGrowth.sections.keywords}</h2>
-            <div className="mt-5 space-y-4">
-              {seoGrowth.keywordMovement.map((item) => {
-                const width = Math.min(100, Math.round((item.after / 36) * 100));
-
-                return (
-                  <article key={item.group}>
-                    <div className="flex items-center justify-between gap-3 text-sm">
-                      <span className="font-medium text-white">{item.group}</span>
-                      <span className="text-emerald-200">{item.before} → {item.after}</span>
-                    </div>
-                    <div className="mt-2 h-3 overflow-hidden rounded-full bg-white/[0.06]">
-                      <div className="h-full rounded-full bg-gradient-to-r from-emerald-400 to-sky-300" style={{ width: `${width}%` }} />
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          </section>
-      </div></div> },
-      { id: "content", label: seoGrowth.sections.content, tone: "light", content: <div className="dashboard-slide"><div className="dashboard-slide-inner">
-          <section className="rounded-[1.5rem] border border-white/10 bg-[linear-gradient(180deg,rgba(18,32,42,0.96)_0%,rgba(8,14,26,0.98)_100%)] p-5 shadow-[0_0_40px_rgba(0,0,0,0.20)] sm:rounded-[2rem] lg:p-7" aria-labelledby="seo-content-title">
-            <h2 id="seo-content-title" className="text-xs uppercase tracking-[0.28em] text-emerald-200">{seoGrowth.sections.content}</h2>
-            <ul className="mt-5 space-y-3">
-              {seoGrowth.contentWins.map((item) => (
-                <li key={item} className="flex gap-3 rounded-[1.25rem] border border-white/10 bg-white/[0.04] p-4 text-sm leading-6 text-slate-300">
-                  <FaCheckCircle className="mt-1 shrink-0 text-emerald-300" aria-hidden="true" />
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        <section className="rounded-[1.5rem] border border-emerald-300/20 bg-emerald-300/[0.06] p-5 shadow-[0_0_40px_rgba(0,0,0,0.20)] sm:rounded-[2rem] lg:p-7">
-          <div className="flex items-center gap-3">
-            <FaChartLine className="text-emerald-200" aria-hidden="true" />
-            <h2 className="text-2xl font-semibold text-white">{seoGrowth.sections.takeaway}</h2>
+            </section>
           </div>
-          <div className="mt-5 grid gap-4 md:grid-cols-3">
-            {seoGrowth.takeaways.map((item) => (
-              <article key={item} className="rounded-[1.25rem] border border-white/10 bg-[#061015]/70 p-4 text-sm leading-7 text-slate-200">
-                {item}
-              </article>
-            ))}
+        </main>
+      ),
+    },
+    {
+      id: "strategy", label: copy.sections.strategy, tone: "dark",
+      content: (
+        <main className={styles.slide}>
+          <div className={styles.slideInner}>
+            <PageHeading eyebrow="02 / DELIVERY" title={copy.strategiesHeading} description={copy.strategiesDisclosure} />
+            <div className={styles.strategyGrid}>
+              {copy.strategies.map((item, index) => <article className={styles.strategyCard} key={item.title}><span className={styles.strategyNumber}>{String(index + 1).padStart(2, "0")}</span><div><h3>{item.title}</h3><p>{item.description}</p></div><FaSearch aria-hidden="true" className={styles.strategyIcon} /></article>)}
+            </div>
           </div>
-        </section>
-      </div></div> },
-    ]} />
-  );
+        </main>
+      ),
+    },
+    {
+      id: "health", label: copy.sections.health, tone: "light",
+      content: (
+        <main className={styles.slide}>
+          <div className={styles.slideInner}>
+            <PageHeading eyebrow="03 / MOBILE AUDIENCE" title={copy.mobileHeading} description={copy.mobileNote} />
+            <section className={styles.devicePanel} aria-label={copy.labels.activeUsers}>
+              <div className={styles.metricGrid}>
+                <MetricCard label={copy.labels.activeUsers} value={formatNumber(mobile.projectActiveUsers, numberLocale)} change={formatChange(mobileChange, numberLocale)} detail={copy.labels.projectWindow} tone="pink" />
+                <MetricCard label={copy.labels.baselineMobileUsers} value={formatNumber(mobile.baselineActiveUsers, numberLocale)} detail={copy.baselinePeriod} tone="blue" />
+              </div>
+              <div className={styles.mobileComparison}>
+                <div className={styles.mobileBarRow}><strong>{copy.labels.baselineWindow}</strong><div className={styles.barTrack}><span className={styles.barBaseline} style={{ width: `${(mobile.baselineActiveUsers / mobile.projectActiveUsers) * 100}%` }} /></div><b>{formatNumber(mobile.baselineActiveUsers, numberLocale)}</b></div>
+                <div className={styles.mobileBarRow}><strong>{copy.labels.projectWindow}</strong><div className={styles.barTrack}><span className={styles.barProject} style={{ width: "100%" }} /></div><b>{formatNumber(mobile.projectActiveUsers, numberLocale)}</b></div>
+              </div>
+            </section>
+          </div>
+        </main>
+      ),
+    },
+    {
+      id: "keywords", label: copy.sections.keywords, tone: "dark",
+      content: (
+        <main className={styles.slide}>
+          <div className={styles.slideInner}>
+            <PageHeading eyebrow="04 / SEARCH VISIBILITY" title={copy.keywordHeading} description={copy.keywordNote} />
+            <div className={styles.querySummary}>
+              <MetricCard label={copy.labels.clicks} value={formatNumber(queryReport.clicks, numberLocale)} detail={copy.labels.searchConsolePeriod} tone="pink" />
+              <MetricCard label={copy.labels.impressions} value={formatNumber(queryReport.impressions, numberLocale)} detail={copy.period} tone="blue" />
+              <MetricCard label={copy.labels.ctr} value={formatPercent(queryReport.ctr, numberLocale)} detail={copy.labels.clickThroughRate} tone="mint" />
+              <MetricCard label={copy.labels.averagePosition} value={formatNumber(queryReport.averagePosition, numberLocale, 2)} detail={copy.labels.impressionWeighted} tone="amber" />
+            </div>
+            <section className={styles.queryPanel} aria-label={copy.labels.topicGroups}>
+              <div className={styles.panelTopline}><h3>{copy.labels.topicGroups}</h3><span>{copy.labels.searchConsolePeriod}</span></div>
+              <div className={styles.topicGrid}>{seoData.searchConsole.queryGroups.filter((group) => group.id !== "other").map((group) => <article className={styles.topicCard} key={group.id}><span>{copy.queryGroups[group.id] ?? group.id}</span><strong>{formatNumber(group.impressions, numberLocale)}</strong><small>{copy.labels.impressions}</small></article>)}</div>
+            </section>
+          </div>
+        </main>
+      ),
+    },
+    {
+      id: "content", label: copy.sections.content, tone: "light",
+      content: (
+        <main className={styles.slide}>
+          <div className={styles.slideInner}>
+            <PageHeading eyebrow="05 / CONTENT" title={copy.contentHeading} description={copy.contentInsight} />
+            <section className={styles.landingPanel} aria-label={copy.labels.landingGroup}>
+              <div className={styles.metricGrid}>
+                <MetricCard label={copy.labels.projectSessions} value={formatNumber(forecast.projectSessions, numberLocale)} change={formatChange(forecast.change.percentChange, numberLocale)} detail={copy.labels.projectWindow} tone="pink" />
+                <MetricCard label={copy.labels.baselineSessions} value={formatNumber(forecast.baselineSessions, numberLocale)} detail={copy.baselinePeriod} tone="blue" />
+                <MetricCard label={copy.labels.sessionShare} value={formatPercent(forecast.projectShare, numberLocale)} detail={`${formatPercent(forecast.baselineShare, numberLocale)} ${copy.labels.previousShare}`} tone="mint" />
+              </div>
+              <div className={styles.mobileComparison}>
+                <div className={styles.mobileBarRow}><strong>{copy.labels.baselineWindow}</strong><div className={styles.barTrack}><span className={styles.barBaseline} style={{ width: `${(forecast.baselineSessions / landingMax) * 100}%` }} /></div><b>{formatNumber(forecast.baselineSessions, numberLocale)}</b></div>
+                <div className={styles.mobileBarRow}><strong>{copy.labels.projectWindow}</strong><div className={styles.barTrack}><span className={styles.barProject} style={{ width: "100%" }} /></div><b>{formatNumber(forecast.projectSessions, numberLocale)}</b></div>
+              </div>
+              <p className={styles.smallNote}>{copy.landingNote}</p>
+            </section>
+          </div>
+        </main>
+      ),
+    },
+    {
+      id: "sources", label: copy.sections.sources, tone: "dark",
+      content: (
+        <main className={styles.slide}>
+          <div className={styles.slideInner}>
+            <PageHeading eyebrow="06 / SOURCES" title={copy.sections.sources} description={copy.sourceFooter} />
+            <section className={styles.sourceGrid} aria-label={copy.labels.source}>
+              {copy.sourceCards.map((source, index) => <article className={styles.sourceCard} key={source.title}><span>{String(index + 1).padStart(2, "0")}</span><div><h3>{source.title}</h3><p>{source.description}</p></div></article>)}
+            </section>
+            <div className={styles.periodStrip}>
+              <span><strong>{copy.labels.baselineWindow}</strong>{copy.baselinePeriod}</span>
+              <span><strong>{copy.labels.projectWindow}</strong>{copy.period}</span>
+            </div>
+            <div className={styles.referenceLinks}>{copy.sourceLinks.map((source) => <a href={source.href} target="_blank" rel="noreferrer" key={source.href}>{source.label}<FaArrowRight aria-hidden="true" /></a>)}</div>
+          </div>
+        </main>
+      ),
+    },
+  ];
+
+  return <FullPageShell className="fp-seo-growth" sections={sections} />;
 }
 
 export default SeoGrowthPageContent;
