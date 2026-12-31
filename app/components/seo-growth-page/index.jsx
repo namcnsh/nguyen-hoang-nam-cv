@@ -14,11 +14,11 @@ const monthShort = {
 
 function formatNumber(value, locale, maximumFractionDigits = 0) {
   if (value === null || value === undefined) return "—";
-  return new Intl.NumberFormat(locale === "en" ? "en-US" : "vi-VN", { maximumFractionDigits }).format(value);
+  return new Intl.NumberFormat(locale, { maximumFractionDigits }).format(value);
 }
 
 function formatPercent(value, locale, maximumFractionDigits = 2) {
-  return new Intl.NumberFormat(locale === "en" ? "en-US" : "vi-VN", {
+  return new Intl.NumberFormat(locale, {
     style: "percent",
     maximumFractionDigits,
     minimumFractionDigits: maximumFractionDigits,
